@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Almacén Papachulo</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen">
+
+  <header class="bg-emerald-700 text-white sticky top-0 z-30 shadow">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div>
+        <h1 class="font-bold text-lg leading-tight">Almacén Papachulo</h1>
+        <p class="text-xs text-emerald-100">Patriota José Miguel Carrera 604, Colina</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="btnAdmin" class="bg-emerald-800 hover:bg-emerald-900 px-3 py-1.5 rounded-lg text-sm font-medium">
+          Admin
+        </button>
+        <button id="btnCarrito" class="bg-amber-400 hover:bg-amber-300 text-slate-900 px-3 py-1.5 rounded-lg text-sm font-bold flex items-center gap-1.5">
+          Carrito (<span id="cartCount">0</span>)
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 py-6">
+    <section class="flex flex-col sm:flex-row gap-3 mb-6">
+      <input id="searchInput" type="text" placeholder="Buscar producto..." class="flex-1 rounded-xl border border-slate-300 px-4 py-2.5 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+      <select id="categoryFilter" class="rounded-xl border border-slate-300 px-4 py-2.5 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600">
+        <option value="">Todas las categorías</option>
+        <option value="Alimentos">Alimentos</option>
+        <option value="Oficios">Oficios</option>
+        <option value="Aseo">Aseo</option>
+        <option value="Otros">Otros</option>
+      </select>
+    </section>
+
+    <section id="productosGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></section>
+    <p id="emptyMsg" class="hidden text-center text-slate-500 py-12">Aún no hay productos cargados. Toca <b>Admin</b> arriba para agregar el primero.</p>
+  </main>
+
+  <div id="modalDetalle" class="hidden fixed inset-0 bg-black/60 z-40 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-5 relative">
+      <button onclick="cerrarModal('modalDetalle')" class="absolute top-3 right-3 text-slate-400 hover:text-slate-700 text-2xl leading-none">&times;</button>
+      <div id="detalleContenido"></div>
+    </div>
+  </div>
+
+  <div id="modalCarrito" class="hidden fixed inset-0 bg-black/60 z-40 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-5 relative">
+      <button onclick="cerrarModal('modalCarrito')" class="absolute top-3 right-3 text-slate-400 hover:text-slate-700 text-2xl leading-none">&times;</button>
+      <h2 class="text-xl font-bold mb-4">Tu Pedido</h2>
+      <div id="carritoItems" class="space-y-2 mb-4"></div>
+      <div class="border-t pt-3 mb-4 flex justify-between font-bold text-lg">
+        <span>Total:</span>
+        <span id="carritoTotal">$0</span>
+      </div>
+
+      <form id="formPedido" class="space-y-3">
+        <input id="cliNombre" required placeholder="Tu nombre" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+        <input id="cliTelefono" required type="tel" placeholder="Tu número de teléfono (ej. +56 9 1234 5678)" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+        <input id="cliDireccion" required placeholder="Dirección / referencia" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+
+        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 space-y-2">
+          <button type="button" id="btnUbicacion" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2 rounded-lg text-sm font-medium">
+            Usar mi ubicación actual (calcular tiempo de entrega)
+          </button>
+          <p id="ubicacionInfo" class="text-xs text-emerald-900 text-center">Aún no se calcula la distancia.</p>
+        </div>
+
+        <button type="submit" class="w-full bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold py-2.5 rounded-xl">
+          Confirmar Pedido
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <div id="modalAdmin" class="hidden fixed inset-0 bg-black/60 z-40 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-5 relative">
+      <button onclick="cerrarModal('modalAdmin')" class="absolute top-3 right-3 text-slate-400 hover:text-slate-700 text-2xl leading-none">&times;</button>
+      <h2 class="text-xl font-bold mb-4">Agregar Producto</h2>
+      <form id="formProducto" class="space-y-3">
+        <input id="prodNombre" required placeholder="Nombre del producto" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+        <select id="prodCategoria" class="w-full rounded-xl border border-slate-300 px-3 py-2">
+          <option value="Alimentos">Alimentos</option>
+          <option value="Oficios">Oficios</option>
+          <option value="Aseo">Aseo</option>
+          <option value="Otros">Otros</option>
+        </select>
+        <input id="prodPrecio" required type="number" min="1" placeholder="Precio exacto (CLP)" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+        <textarea id="prodDescripcion" rows="2" placeholder="Descripción del producto" class="w-full rounded-xl border border-slate-300 px-3 py-2"></textarea>
+        <input id="prodFoto" type="url" placeholder="Link de foto (https://...)" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+        <input id="prodVideo" type="url" placeholder="Link de video YouTube o MP4 (opcional)" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+        <button type="submit" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-2.5 rounded-xl">
+          Guardar Producto
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = 'https://heokpuehkqszwiicfeqh.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_PRjOtwSw3yaL8t6xoNQR5Q_MONn6Y1A';
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    // Coordenadas exactas de Almacén Papachulo (Colina)
+    const ALMACEN_LAT = -33.191010;
+    const ALMACEN_LNG = -70.671602;
+
+    let productos = [];
+    let resenas = [];
+    let carrito = [];
+    let clienteCoords = { lat: null, lng: null, distancia: null, tiempo: null };
+
+    const formatoCLP = (n) => '$' + Number(n || 0).toLocaleString('es-CL');
+
+    function calcularDistanciaKm(lat1, lon1, lat2, lon2) {
+      const R = 6371;
+      const dLat = (lat2 - lat1) * Math.PI / 180;
+      const dLon = (lon2 - lon1) * Math.PI / 180;
+      const a = Math.sin(dLat / 2) ** 2 +
+        Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+        Math.sin(dLon / 2) ** 2;
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function obtenerTiempoEntrega(km) {
+      if (km <= 1) return '15 - 20 min';
+      if (km <= 3) return '25 - 35 min';
+      return '40 - 50 min';
+    }
+
+    async function cargarDatos() {
+      const { data: prods } = await sb.from('productos').select('*').eq('activo', true).order('id', { ascending: false });
+      const { data: revs } = await sb.from('resenas').select('*').order('id', { ascending: false });
+      productos = prods || [];
+      resenas = revs || [];
+      renderProductos();
+    }
+
+    function promedioEstrellas(prodId) {
+      const lista = resenas.filter(r => r.producto_id === prodId);
+      if (!lista.length) return { avg: 0, count: 0 };
+      const sum = lista.reduce((a, b) => a + b.estrellas, 0);
+      return { avg: (sum / lista.length).toFixed(1), count: lista.length };
+    }
+
+    function renderProductos() {
+      const q = document.getElementById('searchInput').value.toLowerCase();
+      const cat = document.getElementById('categoryFilter').value;
+      const grid = document.getElementById('productosGrid');
+      const empty = document.getElementById('emptyMsg');
+
+      const filtrados = productos.filter(p =>
+        (!cat || p.categoria === cat) &&
+        (p.nombre.toLowerCase().includes(q) || (p.descripcion || '').toLowerCase().includes(q))
+      );
+
+      if (!filtrados.length) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      grid.innerHTML = filtrados.map(p => {
+        const { avg, count } = promedioEstrellas(p.id);
+        return `
+          <article class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
+            <div class="h-44 bg-slate-200 flex items-center justify-center overflow-hidden cursor-pointer" onclick="verDetalle(${p.id})">
+              ${p.foto_url ? `<img src="${p.foto_url}" alt="${p.nombre}" class="w-full h-full object-cover" />` : `<span class="text-slate-400 text-sm">Sin foto</span>`}
+            </div>
+            <div class="p-4 flex-1 flex flex-col">
+              <span class="text-xs font-semibold text-emerald-700 uppercase">${p.categoria || 'General'}</span>
+              <h3 class="font-bold text-lg leading-snug cursor-pointer hover:text-emerald-700" onclick="verDetalle(${p.id})">${p.nombre}</h3>
+              <p class="text-sm text-slate-600 line-clamp-2 mt-1">${p.descripcion || ''}</p>
+              <div class="text-xs text-amber-500 font-semibold mt-2">${count ? `★ ${avg} (${count})` : 'Sin calificaciones'}</div>
+              <div class="mt-auto pt-3 flex items-center justify-between">
+                <span class="text-xl font-extrabold text-slate-900">${formatoCLP(p.precio)}</span>
+                <button onclick="agregarCarrito(${p.id})" class="bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold px-3 py-1.5 rounded-lg">
+                  Agregar
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function embedVideo(url) {
+      if (!url) return '';
+      if (url.includes('youtube.com/watch?v=')) {
+        const id = url.split('v=')[1].split('&')[0];
+        return `<iframe class="w-full h-48 rounded-xl mt-3" src="https://www.youtube.com/embed/${id}" allowfullscreen></iframe>`;
+      }
+      if (url.includes('youtu.be/')) {
+        const id = url.split('youtu.be/')[1].split('?')[0];
+        return `<iframe class="w-full h-48 rounded-xl mt-3" src="https://www.youtube.com/embed/${id}" allowfullscreen></iframe>`;
+      }
+      return `<video controls class="w-full rounded-xl mt-3" src="${url}"></video>`;
+    }
+
+    function verDetalle(id) {
+      const p = productos.find(x => x.id === id);
+      const lista = resenas.filter(r => r.producto_id === id);
+      const { avg, count } = promedioEstrellas(id);
+
+      document.getElementById('detalleContenido').innerHTML = `
+        ${p.foto_url ? `<img src="${p.foto_url}" class="w-full h-52 object-cover rounded-xl mb-3" />` : ''}
+        <span class="text-xs font-semibold text-emerald-700 uppercase">${p.categoria || 'General'}</span>
+        <h2 class="text-2xl font-bold">${p.nombre}</h2>
+        <p class="text-xl font-extrabold text-emerald-800 my-1">${formatoCLP(p.precio)}</p>
+        <p class="text-slate-600 text-sm">${p.descripcion || ''}</p>
+        ${embedVideo(p.video_url)}
+
+        <button onclick="agregarCarrito(${p.id}); cerrarModal('modalDetalle');" class="w-full mt-4 bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-2.5 rounded-xl">
+          Agregar al carrito
+        </button>
+
+        <hr class="my-5" />
+        <h3 class="font-bold mb-2">Calificaciones ${count ? `(★ ${avg} - ${count})` : ''}</h3>
+        <form onsubmit="enviarResena(event, ${p.id})" class="space-y-2 mb-4">
+          <select id="revEstrellas" class="w-full rounded-lg border px-3 py-2 text-sm">
+            <option value="5">★★★★★ (5)</option>
+            <option value="4">★★★★ (4)</option>
+            <option value="3">★★★ (3)</option>
+            <option value="2">★★ (2)</option>
+            <option value="1">★ (1)</option>
+          </select>
+          <textarea id="revComentario" rows="2" placeholder="Escribe un comentario (opcional)" class="w-full rounded-lg border px-3 py-2 text-sm"></textarea>
+          <button type="submit" class="bg-amber-400 hover:bg-amber-300 text-slate-900 font-semibold px-4 py-1.5 rounded-lg text-sm">
+            Enviar calificación
+          </button>
+        </form>
+
+        <div class="space-y-2">
+          ${lista.map(r => `
+            <div class="bg-slate-50 border rounded-lg p-2.5 text-sm">
+              <div class="text-amber-500 font-bold">${'★'.repeat(r.estrellas)}${'☆'.repeat(5 - r.estrellas)}</div>
+              ${r.comentario ? `<p class="text-slate-700 mt-0.5">${r.comentario}</p>` : ''}
+            </div>
+          `).join('') || '<p class="text-xs text-slate-400">Sé el primero en calificar este producto.</p>'}
+        </div>
+      `;
+      abrirModal('modalDetalle');
+    }
+
+    async function enviarResena(e, prodId) {
+      e.preventDefault();
+      const estrellas = Number(document.getElementById('revEstrellas').value);
+      const comentario = document.getElementById('revComentario').value.trim();
+      const { error } = await sb.from('resenas').insert({ producto_id: prodId, estrellas, comentario: comentario || null });
+      if (error) return alert('Error al guardar reseña: ' + error.message);
+      await cargarDatos();
+      verDetalle(prodId);
+    }
+
+    function agregarCarrito(id) {
+      const p = productos.find(x => x.id === id);
+      const existe = carrito.find(x => x.id === id);
+      if (existe) existe.cantidad++;
+      else carrito.push({ id: p.id, nombre: p.nombre, precio: p.precio, cantidad: 1 });
+      actualizarCarritoUI();
+    }
+
+    function quitarCarrito(id) {
+      carrito = carrito.filter(x => x.id !== id);
+      actualizarCarritoUI();
+    }
+
+    function actualizarCarritoUI() {
+      const totalItems = carrito.reduce((a, b) => a + b.cantidad, 0);
+      const totalPrecio = carrito.reduce((a, b) => a + b.precio * b.cantidad, 0);
+      document.getElementById('cartCount').textContent = totalItems;
+      document.getElementById('carritoTotal').textContent = formatoCLP(totalPrecio);
+
+      document.getElementById('carritoItems').innerHTML = carrito.length
+        ? carrito.map(i => `
+            <div class="flex items-center justify-between bg-slate-50 border rounded-lg p-2.5 text-sm">
+              <div><b>${i.nombre}</b> x${i.cantidad}</div>
+              <div class="flex items-center gap-2">
+                <span>${formatoCLP(i.precio * i.cantidad)}</span>
+                <button onclick="quitarCarrito(${i.id})" class="text-red-500 font-bold">&times;</button>
+              </div>
+            </div>
+          `).join('')
+        : '<p class="text-sm text-slate-400">Tu carrito está vacío.</p>';
+    }
+
+    document.getElementById('btnUbicacion').addEventListener('click', () => {
+      const info = document.getElementById('ubicacionInfo');
+      if (!navigator.geolocation) {
+        info.textContent = 'Tu navegador no soporta GPS.';
+        return;
+      }
+      info.textContent = 'Obteniendo ubicación...';
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const lat = pos.coords.latitude;
+          const lng = pos.coords.longitude;
+          const km = Number(calcularDistanciaKm(ALMACEN_LAT, ALMACEN_LNG, lat, lng).toFixed(2));
+          const tiempo = obtenerTiempoEntrega(km);
+          clienteCoords = { lat, lng, distancia: km, tiempo };
+          info.innerHTML = `Distancia: <b>${km} km</b> &bull; Entrega estimada: <b>${tiempo}</b>`;
+        },
+        () => {
+          info.textContent = 'No se pudo obtener la ubicación. Permite el acceso al GPS.';
+        }
+      );
+    });
+
+    document.getElementById('formPedido').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!carrito.length) return alert('Agrega al menos un producto al carrito.');
+      const total = carrito.reduce((a, b) => a + b.precio * b.cantidad, 0);
+      const { error } = await sb.from('pedidos').insert({
+        cliente_nombre: document.getElementById('cliNombre').value.trim(),
+        telefono: document.getElementById('cliTelefono').value.trim(),
+        direccion_texto: document.getElementById('cliDireccion').value.trim(),
+        latitud: clienteCoords.lat,
+        longitud: clienteCoords.lng,
+        distancia_km: clienteCoords.distancia,
+        tiempo_estimado_min: clienteCoords.tiempo,
+        productos_json: carrito,
+        total
+      });
+      if (error) return alert('Error al enviar pedido: ' + error.message);
+      alert('¡Pedido recibido!' + (clienteCoords.tiempo ? ' Tiempo estimado: ' + clienteCoords.tiempo : ''));
+      carrito = [];
+      actualizarCarritoUI();
+      e.target.reset();
+      cerrarModal('modalCarrito');
+    });
+
+    document.getElementById('formProducto').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const { error } = await sb.from('productos').insert({
+        nombre: document.getElementById('prodNombre').value.trim(),
+        categoria: document.getElementById('prodCategoria').value,
+        precio: Number(document.getElementById('prodPrecio').value),
+        descripcion: document.getElementById('prodDescripcion').value.trim() || null,
+        foto_url: document.getElementById('prodFoto').value.trim() || null,
+        video_url: document.getElementById('prodVideo').value.trim() || null,
+        activo: true
+      });
+      if (error) return alert('Error al guardar producto: ' + error.message);
+      e.target.reset();
+      cerrarModal('modalAdmin');
+      await cargarDatos();
+    });
+
+    function abrirModal(id) { document.getElementById(id).classList.remove('hidden'); }
+    function cerrarModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+    document.getElementById('btnCarrito').addEventListener('click', () => abrirModal('modalCarrito'));
+    document.getElementById('btnAdmin').addEventListener('click', () => abrirModal('modalAdmin'));
+    document.getElementById('searchInput').addEventListener('input', renderProductos);
+    document.getElementById('categoryFilter').addEventListener('change', renderProductos);
+
+    cargarDatos();
+  </script>
+</body>
+</html>
