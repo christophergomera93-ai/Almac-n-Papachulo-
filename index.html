@@ -56,194 +56,6 @@
     </div>
     <p id="waBotTexto" style="margin:6px 0 8px;font-size:12px;color:#e5e7eb;"></p>
     <div class="fila">
-      <a id="waBotLink" target="_blank" rel="noopener noreferrer" class="btn btn-r" style="padding:9px;font-size:12px;text-align:center;text-decoration:none;">Abrir chat del BOT en WhatsApp</a>
-    </div>
-  </div>
-
-  <!-- BIENVENIDA -->
-  <section id="v-bienvenida" class="anim-in">
-    <div class="top-bar"><div class="fila" style="justify-content:space-between;">
-      <strong class="letras" data-animar="ALMACÉN PAPACHULO">ALMACÉN PAPACHULO</strong>
-      <span style="font-size:12px;color:#fca5a5;"><span id="dot1" class="dot dot-on"></span> <span id="txt1">ABIERTO</span></span>
-    </div></div>
-    <div style="max-width:460px;margin:0 auto;padding:24px 16px;text-align:center;">
-      <div class="flotar" style="background:#141417;border:1px solid #dc2626;border-radius:20px;padding:18px;margin-bottom:18px;">
-        <svg viewBox="0 0 220 120" width="210" height="115">
-          <rect x="20" y="18" width="180" height="84" rx="16" fill="#09090b" stroke="#ef4444" stroke-width="2.5"/>
-          <text x="110" y="54" text-anchor="middle" fill="#fff" font-size="16" font-weight="900">PAPACHULO</text>
-          <text x="110" y="78" text-anchor="middle" fill="#fca5a5" font-size="11">Colina · 10:00–22:00</text>
-        </svg>
-      </div>
-      <h1 style="margin:0 0 6px;font-size:24px;">¡Bienvenido/a a Almacén Papachulo!</h1>
-      <p style="color:#a1a1aa;font-size:13px;margin:0 0 18px;">Carrera 604, Colina · Pago previo automático · Sin reembolso</p>
-      <button type="button" class="btn btn-r" style="margin-bottom:10px;" onclick="ir('registro')">REGISTRARME (VERIFICAR WHATSAPP)</button>
-      <button type="button" class="btn btn-w" style="margin-bottom:10px;" onclick="ir('login')">INICIAR SESIÓN</button>
-      <button type="button" class="btn btn-d" onclick="entrarInvitado()">Entrar como invitado</button>
-    </div>
-  </section>
-
-  <!-- REGISTRO POR PASOS + CÓDIGO EN WHATSAPP -->
-  <section id="v-registro" class="oculto anim-in">
-    <div class="top-bar"><div class="fila" style="justify-content:space-between;">
-      <button type="button" class="btn btn-d" style="width:auto;padding:8px 12px;" onclick="ir('bienvenida')">Volver</button>
-      <strong>Registro · Paso <span id="lblPasoReg">1</span>/2</strong><span></span>
-    </div></div>
-    <div style="max-width:460px;margin:0 auto;padding:16px;">
-      <div style="background:linear-gradient(135deg,#7f1d1d,#141417);border:1px solid #ef4444;border-radius:16px;padding:14px;margin-bottom:14px;text-align:center;">
-        <div class="flotar" style="font-size:34px;">👋🛒</div>
-        <div style="font-weight:900;font-size:16px;">¡Gran bienvenida a Almacén Papachulo!</div>
-        <div style="font-size:12px;color:#fecaca;">Te enviamos el código al chat privado del BOT en WhatsApp.</div>
-      </div>
-      <div id="pasoReg1">
-        <input id="regNombre" class="inp" placeholder="Tu nombre completo" />
-        <input id="regTel" class="inp" placeholder="Celular Chile (ej. 9 9849 8115)" />
-        <input id="regPass" class="inp" type="password" placeholder="Contraseña (mín. 6)" />
-        <button type="button" class="btn btn-w" onclick="enviarCodigoWA()">Enviar código al WhatsApp del BOT</button>
-      </div>
-      <div id="pasoReg2" class="oculto" style="background:#141417;border:1px solid #22c55e;border-radius:14px;padding:14px;">
-        <div style="font-size:12px;color:#86efac;margin-bottom:8px;">Revisa tu WhatsApp con <b>ALMACÉN PAPACHULO</b> y pega aquí el código de 6 dígitos:</div>
-        <input id="regCodigo" class="inp" maxlength="6" placeholder="000000" style="letter-spacing:6px;text-align:center;font-weight:900;" />
-        <button type="button" class="btn btn-r" style="margin-bottom:8px;" onclick="confirmarRegistro()">Verificar y crear cuenta</button>
-        <button type="button" class="btn btn-d" onclick="volverPasoReg()">Cambiar número</button>
-      </div>
-    </div>
-  </section>
-
-  <!-- LOGIN -->
-  <section id="v-login" class="oculto anim-in">
-    <div class="top-bar"><div class="fila" style="justify-content:space-between;">
-      <button type="button" class="btn btn-d" style="width:auto;padding:8px 12px;" onclick="ir('bienvenida')">Volver</button>
-      <strong>Iniciar sesión</strong><span></span>
-    </div></div>
-    <form id="formLogin" style="max-width:460px;margin:0 auto;padding:18px;">
-      <input id="loginTel" class="inp" required placeholder="+56 9 1234 5678" />
-      <input id="loginPass" class="inp" type="password" required placeholder="Contraseña" />
-      <button type="submit" class="btn btn-r">Ingresar</button>
-    </form>
-  </section>
-
-  <!-- CATÁLOGO -->
-  <section id="v-catalogo" class="oculto anim-in">
-    <div class="top-bar">
-      <div class="fila">
-        <input id="buscar" class="inp" style="margin:0;flex:1;" placeholder="Buscar en Almacén Papachulo..." />
-        <button type="button" class="btn btn-r" style="width:auto;padding:10px 13px;" onclick="abrirCarrito()">🛒 <span id="lblCart">0</span></button>
-      </div>
-      <div class="loc-pill">
-        <span>📍 Colina · <b id="lblTimer">15:00</b></span>
-        <span style="color:#4ade80;font-weight:800;" id="lblEstado">ABIERTO</span>
-      </div>
-    </div>
-    <div id="avisoFijado" class="oculto" style="background:#450a0a;border-bottom:1px solid #dc2626;padding:8px 14px;font-size:12px;font-weight:700;text-align:center;"></div>
-    <div id="chipsCat" class="cats"></div>
-    <div class="wrap">
-      <div class="banner">
-        <div style="font-size:11px;font-weight:800;color:#fca5a5;">GPS OBLIGATORIO · MÁX. 18 KM</div>
-        <div style="font-size:19px;font-weight:900;margin:4px 0;">Almacén Papachulo Express</div>
-        <div style="font-size:12px;color:#e4e4e7;">Reserva <b id="lblTimerBanner">15:00</b> min · Cobro automático sin reembolso.</div>
-      </div>
-      <div id="gridProd" class="grid"></div>
-    </div>
-  </section>
-
-  <!-- PEDIDOS -->
-  <section id="v-pedidos" class="oculto anim-in">
-    <div class="top-bar"><div class="fila" style="justify-content:space-between;">
-      <strong>Pedidos y Delivery</strong>
-      <button type="button" class="btn btn-d" style="width:auto;padding:8px 12px;" onclick="cargarPedidos()">Actualizar</button>
-    </div></div>
-    <div id="listaPedidos" class="wrap"></div>
-  </section>
-
-  <!-- CUENTA / ADM -->
-  <section id="v-cuenta" class="oculto anim-in">
-    <div class="top-bar"><div class="fila" style="justify-content:space-between;">
-      <strong>Cuenta y ADM</strong>
-      <button type="button" class="btn btn-r" style="width:auto;padding:8px 12px;" onclick="cerrarSesion()">Salir</button>
-    </div></div>
-    <div class="wrap" style="max-width:560px;">
-      <div class="card" style="padding:14px;margin-bottom:12px;">
-        <div><b>Usuario:</b> <span id="lblUser">Invitado</span> · <b id="lblRol">Comprador</b></div>
-        <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;">
-          <button type="button" class="btn btn-d" style="width:auto;padding:8px 12px;" onclick="pedirAvisos()">Activar avisos</button>
-        </div>
-      </div>
-
-      <button type="button" class="btn btn-r" style="margin-bottom:10px;" onclick="abrirADM()">Entrar a ADM (Clave 19052612)</button>
-
-      <div id="zonaADM" class="oculto">
-        <div id="bloqueOwner" class="oculto card" style="padding:14px;margin-bottom:12px;">
-          <h3 style="margin:0 0 8px;">ADM · Owner (Cierre, Anuncios, Productos y Bitácora)</h3>
-          <button type="button" class="btn btn-w" style="margin-bottom:10px;" onclick="toggleCierreEmergencia()">Alternar Cierre de Emergencia</button>
-          <input id="inpAnuncio" class="inp" placeholder="Anuncio / Black Friday para clientes" />
-          <input id="inpSeparador" class="inp" placeholder="URL imagen separador/banner" />
-          <button type="button" class="btn btn-d" style="margin-bottom:12px;" onclick="publicarAnuncio()">Publicar anuncio y vista previa</button>
-          <div id="vistaPreviaADM" style="background:#09090b;border:1px dashed #ef4444;border-radius:12px;padding:10px;margin-bottom:12px;font-size:12px;">Sin vista previa aún.</div>
-          <form id="formProd">
-            <input id="pNombre" class="inp" required placeholder="Nombre producto" />
-            <select id="pCat" class="sel"><option>Alimentos</option><option>Bebidas</option><option>Aseo</option><option>Oficios</option><option>Otros</option></select>
-            <input id="pPrecio" class="inp" type="number" min="1" required placeholder="Precio CLP" />
-            <input id="pFoto" class="inp" type="url" placeholder="URL foto (opcional)" />
-            <button type="submit" class="btn btn-r">Agregar producto</button>
-          </form>
-          <hr style="border-color:#27272a;margin:14px 0;">
-          <h4 style="margin:0 0 8px;">Roles (sin editar número)</h4>
-          <div id="listaRoles"></div>
-          <hr style="border-color:#27272a;margin:14px 0;">
-          <h4 style="margin:0 0 8px;">Bitácora de actividad (solo Owner)</h4>
-          <div id="listaLogs" style="font-size:12px;color:#d4d4d8;"></div>
-        </div>
-        <div id="bloqueDelivery" class="oculto card" style="padding:14px;">
-          <h3 style="margin:0 0 8px;">Panel Delivery</h3>
-          <div id="listaDeliveryADM"></div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- MODAL CARRITO -->
-  <div id="modalCarrito" class="modal oculto">
-    <div class="modal-box">
-      <div class="fila" style="justify-content:space-between;margin-bottom:10px;">
-        <strong>Carrito (<span id="lblTimerModal">15:00</span>)</strong>
-        <button type="button" class="btn btn-d" style="width:auto;padding:7px 12px;" onclick="cerrarCarrito()">Cerrar</button>
-      </div>
-      <div id="itemsCarrito"></div>
-      <div style="font-size:16px;font-weight:900;margin:10px 0;">Total: <span id="lblTotal" style="color:#ef4444;">$0 CLP</span></div>
-      <form id="formPedido">
-        <input id="cliNombre" class="inp" required placeholder="Nombre" />
-        <input id="cliTel" class="inp" required placeholder="Teléfono" />
-        <input id="cliDir" class="inp" required readonly placeholder="Obligatorio: valida GPS en Colina" />
-        <button type="button" class="btn btn-w" style="margin-bottom:8px;" onclick="usarGPS()">Validar GPS Colina (18 km)</button>
-        <select id="selTarjeta" class="sel" onchange="toggleNuevaTarjeta()">
-          <option value="">+ Agregar nueva tarjeta (tokenizada)</option>
-        </select>
-        <div id="boxNuevaTarjeta">
-          <input id="tarApodo" class="inp" placeholder="Apodo (ej. Débito principal)" />
-          <input id="tarUltimos" class="inp" maxlength="4" pattern="\d{4}" required placeholder="Últimos 4 dígitos de tarjeta" />
-        </div>
-        <button id="btnConfirmar" type="submit" class="btn btn-r">Pagar automáticamente (sin reembolso)</button>
-      </form>
-    </div>
-  </div>
-
-  <!-- BARRA INFERIOR GRANDE -->
-  <nav id="navBot" class="nav-bot oculto">
-    <button type="button" class="nav-btn activo" data-v="catalogo" onclick="ir('catalogo')"><span class="ico">🏠</span><span>Inicio</span></button>
-    <button type="button" class="nav-btn" data-v="catalogo" onclick="abrirCarrito()"><span class="ico">🛒</span><span>Carrito</span></button>
-    <button type="button" class="nav-btn" data-v="pedidos" onclick="ir('pedidos')"><span class="ico">🛵</span><span>Pedidos</span></button>
-    <button type="button" class="nav-btn" data-v="cuenta" onclick="ir('cuenta')"><span class="ico">👤</span><span>ADM</span></button>
-    <button type="button" class="nav-btn" onclick="abrirSoporte()"><span class="ico">💬</span><span>Bot WA</span></button>
-  </nav>
-    <body>
-  <div id="toast" class="toast oculto"></div>
-  <div id="waBotPop" class="wa-pop oculto anim-in">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-      <strong style="color:#4ade80;font-size:13px;">🤖 BOT · ALMACÉN PAPACHULO</strong>
-      <button type="button" onclick="cerrarBotPop()" style="background:none;border:0;color:#fff;font-weight:900;cursor:pointer;">✕</button>
-    </div>
-    <p id="waBotTexto" style="margin:6px 0 8px;font-size:12px;color:#e5e7eb;"></p>
-    <div class="fila">
       <a id="waBotLink" target="_blank" rel="noopener noreferrer" class="btn btn-r" style="padding:9px;font-size:12px;text-align:center;text-decoration:none;">Abrir chat WhatsApp</a>
       <button type="button" class="btn btn-w" style="padding:9px;font-size:12px;" onclick="copiarMensajeBot()">Copiar mensaje</button>
     </div>
@@ -418,7 +230,7 @@
     <button type="button" class="nav-btn" data-v="cuenta" onclick="ir('cuenta')"><span class="ico">🛡️</span><span>ADM</span></button>
     <button type="button" class="nav-btn" onclick="abrirSoporte()"><span class="ico">💬</span><span>Bot WA</span></button>
   </nav>
-        <script>
+      <script>
     const SB_URL = 'https://heokpuehkqszwiicfeqh.supabase.co';
     const SB_KEY = 'sb_publishable_PRjOtwSw3yaL8t6xoNQR5Q_MONn6Y1A';
     const ALMACEN_LAT = -33.191010, ALMACEN_LNG = -70.671602, MAX_KM = 18;
@@ -512,7 +324,7 @@
     function copiarMensajeBot() { navigator.clipboard?.writeText(ultimoMsgBot); toast('Mensaje copiado'); }
     function abrirSoporte() { window.open(`https://wa.me/${botWA}?text=${encodeURIComponent('Hola ALMACÉN PAPACHULO, necesito ayuda.')}`, '_blank', 'noopener,noreferrer'); }
   </script>
-        <script>
+      <script>
     async function sbFetch(path, opts = {}) {
       const r = await fetch(SB_URL + '/rest/v1/' + path, {
         ...opts,
@@ -789,7 +601,6 @@
   </script>
 </body>
 </html>
-
 
 
 
