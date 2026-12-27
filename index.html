@@ -5,40 +5,24 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Almacén Papachulo | Colina</title>
   <meta name="description" content="Almacén Papachulo en Colina. Compra alimentos, bebidas, aseo y más con entrega rápida y ubicación GPS." />
-  <meta name="keywords" content="Almacén Papachulo, Papachulo, Almacén, Colina, delivery Colina" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
       --rojo: #dc2626;
-      --rojo-oscuro: #991b1b;
       --negro: #09090b;
-      --panel: #141417;
       --blanco: #ffffff;
     }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    body {
-      font-family: 'Outfit', sans-serif;
-      background: var(--negro);
-      color: var(--blanco);
-      margin: 0;
-      overflow-x: hidden;
-    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: rgba(220,38,38,.35); touch-action: manipulation; }
+    body { font-family: 'Outfit', sans-serif; background: var(--negro); color: var(--blanco); margin: 0; overflow-x: hidden; }
     .font-titulo { font-family: 'Bungee', cursive; }
     .oculto { display: none !important; }
 
     @keyframes pulsoTitulo {
-      0%, 100% {
-        transform: translateY(0) scale(1);
-        text-shadow: 0 0 10px rgba(220,38,38,.75), 0 0 22px rgba(220,38,38,.35);
-      }
-      50% {
-        transform: translateY(-2px) scale(1.02);
-        text-shadow: 0 0 16px rgba(255,255,255,.85), 0 0 30px rgba(220,38,38,.95);
-      }
+      0%, 100% { transform: translateY(0) scale(1); text-shadow: 0 0 10px rgba(220,38,38,.75), 0 0 22px rgba(220,38,38,.35); }
+      50% { transform: translateY(-2px) scale(1.02); text-shadow: 0 0 16px rgba(255,255,255,.85), 0 0 30px rgba(220,38,38,.95); }
     }
     .titulo-animado { animation: pulsoTitulo 2.6s ease-in-out infinite; }
 
@@ -56,20 +40,13 @@
     }
     .flotar-escudo { animation: flotarEscudo 3s ease-in-out infinite; }
 
-    @keyframes vistaEntrar {
-      from { opacity: 0; transform: translateY(14px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    .vista-fluida { animation: vistaEntrar .32s cubic-bezier(.22,1,.36,1) both; }
+    .btn-press { transition: transform .12s ease, background-color .18s ease; cursor: pointer; }
+    .btn-press:active { transform: scale(.96); }
 
-    .btn-press { transition: transform .14s ease, background-color .2s ease, box-shadow .2s ease; }
-    .btn-press:active { transform: scale(.97); }
-
-    /* Switch estilo app */
     .switch-btn {
       width: 48px; height: 28px; border-radius: 999px;
       background: #27272a; border: 1px solid #52525b;
-      position: relative; flex-shrink: 0; transition: background .2s ease;
+      position: relative; flex-shrink: 0; transition: background .2s ease; cursor: pointer;
     }
     .switch-btn::after {
       content: ""; position: absolute; top: 3px; left: 3px;
@@ -82,29 +59,26 @@
 </head>
 <body class="min-h-screen bg-zinc-950 text-white">
 
-  <!-- Toast / aviso fluido -->
-  <div id="toastMsg" class="oculto fixed bottom-24 left-1/2 -translate-x-1/2 z-[80] bg-zinc-900 border border-red-600 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-full shadow-2xl max-w-[90vw] text-center"></div>
+  <div id="toastMsg" class="oculto fixed bottom-24 left-1/2 -translate-x-1/2 z-[90] bg-zinc-900 border border-red-600 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-full shadow-2xl max-w-[90vw] text-center"></div>
 
-  <!-- Botón flotante Soporte WhatsApp -->
-  <a id="fabSoporte" href="https://wa.me/56998498115?text=Hola%20Almac%C3%A9n%20Papachulo%2C%20necesito%20soporte." target="_blank" rel="noopener noreferrer"
+  <a href="https://wa.me/56998498115?text=Hola%20Almac%C3%A9n%20Papachulo%2C%20necesito%20soporte." target="_blank" rel="noopener noreferrer"
      class="fixed bottom-4 right-4 z-[60] flex items-center gap-2 bg-white text-zinc-950 border-2 border-red-600 px-4 py-2.5 rounded-full font-extrabold text-sm shadow-xl btn-press">
     <span class="w-2.5 h-2.5 rounded-full bg-red-600 animate-ping"></span>
     <span>Soporte</span>
   </a>
 
-  <!-- ==================== VISTA 1: BIENVENIDA ==================== -->
-  <section id="vistaBienvenida" class="vista-fluida min-h-screen flex flex-col justify-between bg-gradient-to-b from-red-950/60 via-zinc-950 to-black px-5 py-6">
+  <!-- VISTA 1: BIENVENIDA -->
+  <section id="vistaBienvenida" class="min-h-screen flex flex-col justify-between bg-gradient-to-b from-red-950/60 via-zinc-950 to-black px-5 py-6">
     <div class="max-w-md w-full mx-auto flex items-center justify-between">
       <span class="font-titulo text-sm tracking-wider text-white">PAPACHULO<span class="text-red-500">.</span></span>
-      <button type="button" onclick="cambiarPais()" class="flex items-center gap-1.5 bg-zinc-900 border border-zinc-700 px-3 py-1.5 rounded-full text-xs font-bold btn-press">
+      <button type="button" data-action="pais" class="flex items-center gap-1.5 bg-zinc-900 border border-zinc-700 px-3 py-1.5 rounded-full text-xs font-bold btn-press">
         <span id="paisTexto">Estás en Chile 🇨🇱</span>
         <span class="text-red-500">▾</span>
       </button>
     </div>
 
     <div class="max-w-md w-full mx-auto my-auto py-6 text-center">
-      <div class="flotar-escudo mx-auto mb-6 w-48 h-48 rounded-3xl bg-zinc-900/90 border-2 border-red-600/70 shadow-2xl shadow-red-950/80 flex items-center justify-center relative overflow-hidden">
-        <div class="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(220,38,38,.35),transparent_70%)]"></div>
+      <div class="flotar-escudo mx-auto mb-6 w-48 h-48 rounded-3xl bg-zinc-900/90 border-2 border-red-600/70 shadow-2xl flex items-center justify-center relative overflow-hidden">
         <svg viewBox="0 0 180 180" class="w-40 h-40 relative z-10" aria-hidden="true">
           <rect x="48" y="22" width="84" height="136" rx="18" fill="#09090b" stroke="#ffffff" stroke-width="4" />
           <rect x="56" y="38" width="68" height="98" rx="8" fill="#18181b" />
@@ -117,12 +91,8 @@
       <h1 class="font-titulo titulo-animado text-2xl sm:text-3xl text-white tracking-wide">
         Almacén <span class="text-red-500">Papachulo</span>
       </h1>
-      <p class="text-sm text-zinc-300 mt-2">
-        Ubicado: Patriota José Miguel Carrera 604, Colina
-      </p>
-      <p class="text-xs text-zinc-400 mt-1">
-        Inicia sesión o regístrate para pedir con GPS, pago obligatorio y sin reembolso.
-      </p>
+      <p class="text-sm text-zinc-300 mt-2">Ubicado: Patriota José Miguel Carrera 604, Colina</p>
+      <p class="text-xs text-zinc-400 mt-1">Inicia sesión o regístrate para pedir con GPS, pago obligatorio y sin reembolso.</p>
 
       <div class="flex items-center justify-center gap-2 my-5">
         <span class="w-2 h-2 rounded-full bg-zinc-600"></span>
@@ -131,13 +101,13 @@
       </div>
 
       <div class="space-y-3">
-        <button type="button" onclick="irVista('vistaLogin')" class="w-full bg-red-600 hover:bg-red-500 text-white font-extrabold py-3.5 rounded-2xl text-sm tracking-wide shadow-lg shadow-red-600/30 btn-press">
+        <button type="button" data-vista="vistaLogin" class="w-full bg-red-600 hover:bg-red-500 text-white font-extrabold py-3.5 rounded-2xl text-sm tracking-wide shadow-lg btn-press">
           INICIAR SESIÓN
         </button>
-        <button type="button" onclick="irVista('vistaRegistro')" class="w-full bg-white hover:bg-zinc-200 text-zinc-950 font-extrabold py-3.5 rounded-2xl text-sm tracking-wide btn-press">
+        <button type="button" data-vista="vistaRegistro" class="w-full bg-white hover:bg-zinc-200 text-zinc-950 font-extrabold py-3.5 rounded-2xl text-sm tracking-wide btn-press">
           REGÍSTRATE
         </button>
-        <button type="button" onclick="entrarInvitado()" class="w-full text-zinc-300 hover:text-white underline underline-offset-4 text-sm font-semibold py-2 btn-press">
+        <button type="button" data-action="invitado" class="w-full text-zinc-300 hover:text-white underline underline-offset-4 text-sm font-semibold py-2 btn-press">
           Continuar como invitado
         </button>
       </div>
@@ -148,136 +118,105 @@
     </div>
   </section>
 
-  <!-- ==================== VISTA 2: INICIAR SESIÓN ==================== -->
-  <section id="vistaLogin" class="oculto vista-fluida min-h-screen bg-zinc-950 flex flex-col">
+  <!-- VISTA 2: LOGIN -->
+  <section id="vistaLogin" class="oculto min-h-screen bg-zinc-950 flex flex-col">
     <div class="bg-black border-b-2 border-red-600 px-4 py-3.5 flex items-center justify-between">
-      <button type="button" onclick="irVista('vistaBienvenida')" class="text-white text-xl font-bold px-2 btn-press">&larr;</button>
+      <button type="button" data-vista="vistaBienvenida" class="text-white text-xl font-bold px-2 btn-press">&larr;</button>
       <span class="font-titulo text-sm">Almacén <span class="text-red-500">Papachulo</span></span>
-      <button type="button" onclick="irVista('vistaBienvenida')" class="text-zinc-400 text-xl px-2 btn-press">&times;</button>
+      <button type="button" data-vista="vistaBienvenida" class="text-zinc-400 text-xl px-2 btn-press">&times;</button>
     </div>
 
     <div class="max-w-md w-full mx-auto px-5 py-7 flex-1">
       <h2 class="text-2xl font-extrabold text-white">Inicia sesión para comprar</h2>
-      <p class="text-sm text-zinc-400 mt-1 mb-6">Usa tu cuenta guardada de Almacén Papachulo o entra con Google.</p>
+      <p class="text-sm text-zinc-400 mt-1 mb-6">Usa tu cuenta guardada o entra con Google.</p>
 
-      <button type="button" onclick="loginGoogle()" class="w-full mb-5 bg-white text-zinc-950 font-bold py-3 rounded-xl text-sm flex items-center justify-center gap-2 btn-press">
+      <button type="button" data-action="google" class="w-full mb-5 bg-white text-zinc-950 font-bold py-3 rounded-xl text-sm flex items-center justify-center gap-2 btn-press">
         <span class="font-extrabold text-red-600">G</span>
         <span>Continuar con Google</span>
       </button>
 
-      <form onsubmit="procesarLogin(event)" class="space-y-4">
+      <form id="formLogin" class="space-y-4">
         <div>
           <label class="block text-xs font-bold text-zinc-300 mb-1.5">Teléfono o correo</label>
-          <input id="loginIdentificador" required type="text" placeholder="+56 9 1234 5678 o correo" class="w-full rounded-xl bg-zinc-900 border border-zinc-700 px-4 py-3 text-sm text-white focus:border-red-600 focus:outline-none" />
+          <input id="loginIdentificador" required type="text" placeholder="+56 9 1234 5678 o correo" class="w-full rounded-xl bg-zinc-900 border border-zinc-700 px-4 py-3 text-sm text-white" />
         </div>
-
         <div>
           <label class="block text-xs font-bold text-zinc-300 mb-1.5">Contraseña</label>
           <div class="relative">
-            <input id="loginPass" required type="password" placeholder="Ingresa tu contraseña" class="w-full rounded-xl bg-zinc-900 border border-zinc-700 px-4 py-3 pr-12 text-sm text-white focus:border-red-600 focus:outline-none" />
-            <button type="button" onclick="togglePassword('loginPass', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-zinc-400 font-bold">Ver</button>
+            <input id="loginPass" required type="password" placeholder="Ingresa tu contraseña" class="w-full rounded-xl bg-zinc-900 border border-zinc-700 px-4 py-3 pr-14 text-sm text-white" />
+            <button type="button" data-toggle-pass="loginPass" class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-zinc-400 font-bold">Ver</button>
           </div>
         </div>
-
         <div class="flex items-center justify-between text-xs">
-          <button type="button" onclick="recuperarClave()" class="underline text-red-400 font-semibold">Restablecer contraseña</button>
-          <a href="https://wa.me/56998498115?text=Hola%2C%20necesito%20ayuda%20con%20mi%20cuenta%20en%20Almac%C3%A9n%20Papachulo." target="_blank" rel="noopener noreferrer" class="underline text-zinc-300">WhatsApp soporte</a>
+          <a href="https://wa.me/56998498115?text=Hola%20Almac%C3%A9n%20Papachulo%2C%20necesito%20restablecer%20mi%20contrase%C3%B1a." target="_blank" rel="noopener noreferrer" class="underline text-red-400 font-semibold">Restablecer contraseña</a>
+          <a href="https://wa.me/56998498115?text=Hola%2C%20necesito%20soporte." target="_blank" rel="noopener noreferrer" class="underline text-zinc-300">WhatsApp soporte</a>
         </div>
-
-        <button type="submit" class="w-full bg-red-600 hover:bg-red-500 text-white font-extrabold py-3.5 rounded-xl text-sm btn-press">
-          Ingresar
-        </button>
+        <button type="submit" class="w-full bg-red-600 hover:bg-red-500 text-white font-extrabold py-3.5 rounded-xl text-sm btn-press">Ingresar</button>
       </form>
 
       <p class="text-center text-sm text-zinc-400 mt-6">
         ¿No tienes cuenta?
-        <button type="button" onclick="irVista('vistaRegistro')" class="text-white font-bold underline ml-1">Regístrate</button>
+        <button type="button" data-vista="vistaRegistro" class="text-white font-bold underline ml-1 btn-press">Regístrate</button>
       </p>
     </div>
   </section>
 
-  <!-- ==================== VISTA 3: REGÍSTRATE ==================== -->
-  <section id="vistaRegistro" class="oculto vista-fluida min-h-screen bg-zinc-950 flex flex-col pb-24">
+  <!-- VISTA 3: REGISTRO -->
+  <section id="vistaRegistro" class="oculto min-h-screen bg-zinc-950 flex flex-col pb-24">
     <div class="bg-black border-b-2 border-red-600 px-4 py-3.5 flex items-center gap-3">
-      <button type="button" onclick="irVista('vistaBienvenida')" class="text-white text-xl font-bold px-2 btn-press">&larr;</button>
+      <button type="button" data-vista="vistaBienvenida" class="text-white text-xl font-bold px-2 btn-press">&larr;</button>
       <h2 class="text-lg font-extrabold">Regístrate</h2>
     </div>
 
     <div class="max-w-md w-full mx-auto px-5 py-6 space-y-5">
-      <form id="formRegistroVista" onsubmit="procesarRegistro(event)" class="space-y-4">
+      <form id="formRegistro" class="space-y-4">
         <div>
           <label class="block text-xs font-bold text-zinc-300 mb-1.5">Nombre completo</label>
-          <input id="regNombre" required type="text" placeholder="Ej. Cristóbal Pérez" class="w-full rounded-xl bg-zinc-900 border border-zinc-700 px-4 py-3 text-sm text-white focus:border-red-600 focus:outline-none" />
+          <input id="regNombre" required type="text" placeholder="Ej. Cristóbal Pérez" class="w-full rounded-xl bg-zinc-900 border border-zinc-700 px-4 py-3 text-sm text-white" />
         </div>
-
         <div>
           <label class="block text-xs font-bold text-zinc-300 mb-1.5">Celular</label>
           <div class="flex items-center gap-2">
             <span class="bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-3 text-sm font-bold text-red-400">+56</span>
-            <input id="regCelular" required type="tel" placeholder="9 1234 5678" class="flex-1 rounded-xl bg-zinc-900 border border-zinc-700 px-4 py-3 text-sm text-white focus:border-red-600 focus:outline-none" />
+            <input id="regCelular" required type="tel" placeholder="9 1234 5678" class="flex-1 rounded-xl bg-zinc-900 border border-zinc-700 px-4 py-3 text-sm text-white" />
           </div>
         </div>
-
         <div>
           <label class="block text-xs font-bold text-zinc-300 mb-1.5">Contraseña</label>
           <div class="relative">
-            <input id="regPass" required oninput="validarClave()" type="password" placeholder="Ingresa una contraseña" class="w-full rounded-xl bg-zinc-900 border border-zinc-700 px-4 py-3 pr-12 text-sm text-white focus:border-red-600 focus:outline-none" />
-            <button type="button" onclick="togglePassword('regPass', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-zinc-400 font-bold">Ver</button>
-          </div>
-          <div class="grid grid-cols-2 gap-1.5 text-[11px] text-zinc-400 mt-2.5">
-            <span id="reqMayus">• 1 mayúscula</span>
-            <span id="reqEspacio">• Ningún espacio</span>
-            <span id="reqMinus">• 1 minúscula</span>
-            <span id="reqLen">• Mín. 8 caracteres</span>
-            <span id="reqNum">• 1 número</span>
-            <span id="reqSim">• Sin usar \ ' ¡ ¿ " ` ´ ç ñ Ñ</span>
+            <input id="regPass" required type="password" placeholder="Ingresa una contraseña" class="w-full rounded-xl bg-zinc-900 border border-zinc-700 px-4 py-3 pr-14 text-sm text-white" />
+            <button type="button" data-toggle-pass="regPass" class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-zinc-400 font-bold">Ver</button>
           </div>
         </div>
 
-        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 space-y-3">
-          <h3 class="font-extrabold text-sm text-red-400">Beneficios Papachulo:</h3>
-          <div class="flex items-center gap-3 text-xs text-zinc-200">
-            <span class="w-8 h-8 rounded-full border border-red-600 flex items-center justify-center font-bold">GPS</span>
-            <span>Cálculo de distancia y tiempo real desde Colina.</span>
-          </div>
-          <div class="flex items-center gap-3 text-xs text-zinc-200">
-            <span class="w-8 h-8 rounded-full border border-red-600 flex items-center justify-center font-bold">#</span>
-            <span>Resumen claro de tus pedidos y totales en CLP.</span>
-          </div>
-          <div class="flex items-center gap-3 text-xs text-zinc-200">
-            <span class="w-8 h-8 rounded-full border border-red-600 flex items-center justify-center font-bold">★</span>
-            <span>Califica productos y guarda tu sesión en la base de datos.</span>
-          </div>
+        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 space-y-2.5 text-xs text-zinc-200">
+          <p class="font-extrabold text-red-400">Beneficios Papachulo:</p>
+          <p>• Cálculo de distancia y tiempo real desde Colina.</p>
+          <p>• Resumen claro de tus pedidos y totales en CLP.</p>
+          <p>• Sesión guardada en tu dispositivo.</p>
         </div>
 
         <div class="space-y-3 bg-zinc-900/70 border border-zinc-800 rounded-2xl p-4 text-xs text-zinc-300">
           <div class="flex items-center justify-between gap-3">
-            <span>Acepto las condiciones de cuenta y privacidad de Almacén Papachulo.</span>
-            <button type="button" data-switch="sw1" onclick="toggleSwitch(this)" class="switch-btn activo"></button>
+            <span>Acepto condiciones de cuenta y privacidad.</span>
+            <button type="button" id="sw1" data-switch="sw1" class="switch-btn activo"></button>
           </div>
           <div class="flex items-center justify-between gap-3">
-            <span>Acepto ofertas y avisos de reparto en Colina.</span>
-            <button type="button" data-switch="sw2" onclick="toggleSwitch(this)" class="switch-btn"></button>
-          </div>
-          <div class="flex items-center justify-between gap-3">
-            <span><b>Obligatorio:</b> Entiendo que los pedidos requieren pago previo, no se pueden cancelar y son sin reembolso.</span>
-            <button type="button" data-switch="sw3" onclick="toggleSwitch(this)" class="switch-btn activo"></button>
+            <span><b>Obligatorio:</b> Pago previo, sin cancelación ni reembolso.</span>
+            <button type="button" id="sw3" data-switch="sw3" class="switch-btn activo"></button>
           </div>
         </div>
 
-        <button type="submit" class="w-full bg-red-600 hover:bg-red-500 text-white font-extrabold py-3.5 rounded-xl text-sm btn-press">
-          Registrarme
-        </button>
+        <button type="submit" class="w-full bg-red-600 hover:bg-red-500 text-white font-extrabold py-3.5 rounded-xl text-sm btn-press">Registrarme</button>
       </form>
     </div>
   </section>
 
-  <!-- ==================== VISTA 4: CATÁLOGO PRINCIPAL ==================== -->
-  <section id="vistaCatalogo" class="oculto vista-fluida min-h-screen bg-zinc-950 pb-24">
+  <!-- VISTA 4: CATÁLOGO -->
+  <section id="vistaCatalogo" class="oculto min-h-screen bg-zinc-950 pb-24">
     <header class="bg-black border-b-2 border-red-600 sticky top-0 z-30">
       <div class="max-w-6xl mx-auto px-3 py-3 flex items-center justify-between gap-2">
-        <button type="button" id="btnMenu" onclick="abrirModal('drawerMenu')" aria-label="Menú"
-                class="flex flex-col items-center justify-center gap-1 w-11 h-11 rounded-xl bg-zinc-900 border border-red-600 btn-press">
+        <button type="button" data-modal-open="drawerMenu" aria-label="Menú" class="flex flex-col items-center justify-center gap-1 w-11 h-11 rounded-xl bg-zinc-900 border border-red-600 btn-press">
           <span class="w-1.5 h-1.5 rounded-full bg-white punto-1"></span>
           <span class="w-1.5 h-1.5 rounded-full bg-red-500 punto-2"></span>
           <span class="w-1.5 h-1.5 rounded-full bg-white punto-3"></span>
@@ -287,12 +226,10 @@
           <h1 class="font-titulo titulo-animado text-base sm:text-xl text-white tracking-wider truncate">
             Almacén <span class="text-red-500">Papachulo</span>
           </h1>
-          <p class="text-[11px] text-zinc-300 truncate">
-            Ubicado: Patriota José Miguel Carrera 604, Colina
-          </p>
+          <p class="text-[11px] text-zinc-300 truncate">Ubicado: Patriota José Miguel Carrera 604, Colina</p>
         </div>
 
-        <button type="button" onclick="abrirCarrito()" class="bg-red-600 hover:bg-red-500 text-white px-3 py-2 rounded-xl text-xs sm:text-sm font-extrabold btn-press">
+        <button type="button" data-modal-open="modalCarrito" class="bg-red-600 hover:bg-red-500 text-white px-3 py-2 rounded-xl text-xs sm:text-sm font-extrabold btn-press">
           Carrito (<span id="cartCount">0</span>)
         </button>
       </div>
@@ -300,15 +237,13 @@
 
     <main class="max-w-6xl mx-auto px-3 py-4">
       <div id="bannerInvitado" class="oculto mb-4 rounded-2xl border border-red-600/60 bg-red-950/40 px-4 py-3 flex items-center justify-between gap-2 text-xs">
-        <span>Modo invitado: inicia sesión para guardar tu cuenta y confirmar pedidos.</span>
-        <button type="button" onclick="irVista('vistaBienvenida')" class="bg-white text-zinc-950 font-extrabold px-3 py-1.5 rounded-lg shrink-0 btn-press">Entrar</button>
+        <span>Modo invitado: inicia sesión para confirmar pedidos.</span>
+        <button type="button" data-vista="vistaBienvenida" class="bg-white text-zinc-950 font-extrabold px-3 py-1.5 rounded-lg shrink-0 btn-press">Entrar</button>
       </div>
 
       <section class="flex flex-col sm:flex-row gap-2.5 mb-5">
-        <input id="searchInput" oninput="renderProductos()" type="text" placeholder="Buscar producto (ej. cerveza, arroz)..."
-               class="flex-1 rounded-xl border border-zinc-800 bg-zinc-900 text-white px-4 py-2.5 text-sm focus:border-red-600 focus:outline-none" />
-        <select id="categoryFilter" onchange="renderProductos()"
-                class="rounded-xl border border-zinc-800 bg-zinc-900 text-white px-4 py-2.5 text-sm focus:border-red-600 focus:outline-none">
+        <input id="searchInput" type="text" placeholder="Buscar producto..." class="flex-1 rounded-xl border border-zinc-800 bg-zinc-900 text-white px-4 py-2.5 text-sm" />
+        <select id="categoryFilter" class="rounded-xl border border-zinc-800 bg-zinc-900 text-white px-4 py-2.5 text-sm">
           <option value="">Todas las categorías</option>
           <option value="Alimentos">Alimentos</option>
           <option value="Bebidas">Bebidas</option>
@@ -318,32 +253,72 @@
         </select>
       </section>
 
-      <!-- 2 en celular, 3 en escritorio -->
       <section id="productosGrid" class="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4"></section>
-      <p id="emptyMsg" class="oculto text-center text-zinc-400 py-14 text-sm">
+      <p id="emptyMsg" class="text-center text-zinc-400 py-14 text-sm">
         Aún no hay productos cargados. Toca los <b>3 puntos</b> arriba a la izquierda y entra a <b>Admin</b>.
       </p>
     </main>
   </section>
 
-  <!-- ==================== DRAWER MENÚ LATERAL ==================== -->
+  <!-- DRAWER MENÚ -->
   <div id="drawerMenu" class="oculto fixed inset-0 bg-black/80 z-50 flex">
-    <div class="bg-zinc-950 border-r-2 border-red-600 w-72 max-w-[85%] h-full p-5 flex flex-col justify-between vista-fluida">
+    <div class="bg-zinc-950 border-r-2 border-red-600 w-72 max-w-[85%] h-full p-5 flex flex-col justify-between">
       <div class="space-y-4">
         <div class="flex items-center justify-between">
           <span class="font-titulo text-base">Menú</span>
-          <button type="button" onclick="cerrarModal('drawerMenu')" class="text-zinc-400 hover:text-white text-2xl">&times;</button>
+          <button type="button" data-modal-close="drawerMenu" class="text-zinc-400 text-2xl">&times;</button>
         </div>
-
         <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4">
           <p class="text-[11px] text-zinc-400">Sesión actual</p>
           <p id="menuUsuario" class="font-extrabold text-sm text-white mt-0.5 mb-3">Invitado</p>
-          <button type="button" id="btnMenuAuth" onclick="cerrarModal('drawerMenu'); irVista('vistaBienvenida')" class="w-full bg-red-600 text-white font-bold py-2 rounded-xl text-xs btn-press">
-            Iniciar sesión / Registrarse
-          </button>
-          <button type="button" id="btnMenuSalir" onclick="cerrarSesion()" class="oculto w-full bg-zinc-800 text-white font-bold py-2 rounded-xl text-xs btn-press">
-            Cerrar sesión
-          </button>
+          <button type="button" id="btnMenuAuth" data-vista="vistaBienvenida" class="w-full bg-red-600 text-white font-bold py-2 rounded-xl text-xs btn-press">Iniciar sesión / Registrarse</button>
+          <button type="button" id="btnMenuSalir" data-action="salir" class="oculto w-full bg-zinc-800 text-white font-bold py-2 rounded-xl text-xs btn-press">Cerrar sesión</button>
         </div>
+        <button type="button" data-modal-open="modalAdmin" class="w-full text-left bg-zinc-900 border border-red-600/60 px-4 py-3 rounded-xl font-bold text-sm flex items-center justify-between btn-press">
+          <span>Admin (Agregar producto)</span>
+          <span class="text-red-500">&rarr;</span>
+        </button>
+        <a href="https://wa.me/56998498115?text=Hola%20Almac%C3%A9n%20Papachulo." target="_blank" rel="noopener noreferrer" class="block w-full bg-zinc-900 border border-zinc-800 px-4 py-3 rounded-xl font-bold text-sm text-white">
+          Soporte WhatsApp (+56 9 9849 8115)
+        </a>
+      </div>
+      <p class="text-[11px] text-zinc-500 text-center">Ubicado: Patriota José Miguel Carrera 604, Colina</p>
+    </div>
+    <div class="flex-1" data-modal-close="drawerMenu"></div>
+  </div>
 
-        <button type="button" onclick="cerrarModal('drawerMenu'); abrirModal('modalAdmin')" class="w-full text-left bg-zinc-900 hover:bg-zinc-800 border border-red-600/60 px-4 py-3 rounded-xl font-bold text-sm flex items-center justify-be
+  <!-- MODAL ADMIN -->
+  <div id="modalAdmin" class="oculto fixed inset-0 bg-black/85 z-50 flex items-center justify-center p-4">
+    <div class="bg-zinc-950 border-2 border-red-600 rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-5 relative">
+      <button type="button" data-modal-close="modalAdmin" class="absolute top-3 right-3 text-zinc-400 text-2xl">&times;</button>
+      <h2 class="font-titulo text-lg mb-4">Admin · <span class="text-red-500">Producto</span></h2>
+      <form id="formProducto" class="space-y-3">
+        <input id="prodNombre" required placeholder="Nombre del producto" class="w-full rounded-xl bg-zinc-900 border border-zinc-700 px-3 py-2.5 text-sm text-white" />
+        <select id="prodCategoria" class="w-full rounded-xl bg-zinc-900 border border-zinc-700 px-3 py-2.5 text-sm text-white">
+          <option value="Alimentos">Alimentos</option>
+          <option value="Bebidas">Bebidas</option>
+          <option value="Oficios">Oficios</option>
+          <option value="Aseo">Aseo</option>
+          <option value="Otros">Otros</option>
+        </select>
+        <input id="prodPrecio" required type="number" min="1" placeholder="Precio exacto (CLP)" class="w-full rounded-xl bg-zinc-900 border border-zinc-700 px-3 py-2.5 text-sm text-white" />
+        <textarea id="prodDescripcion" rows="2" placeholder="Descripción" class="w-full rounded-xl bg-zinc-900 border border-zinc-700 px-3 py-2.5 text-sm text-white"></textarea>
+        <input id="prodFoto" type="url" placeholder="Link de foto (https://...)" class="w-full rounded-xl bg-zinc-900 border border-zinc-700 px-3 py-2.5 text-sm text-white" />
+        <button type="submit" class="w-full bg-red-600 text-white font-extrabold py-3 rounded-xl text-sm btn-press">Guardar Producto</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL CARRITO -->
+  <div id="modalCarrito" class="oculto fixed inset-0 bg-black/85 z-50 flex items-center justify-center p-4">
+    <div class="bg-zinc-950 border-2 border-red-600 rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-5 relative">
+      <button type="button" data-modal-close="modalCarrito" class="absolute top-3 right-3 text-zinc-400 text-2xl">&times;</button>
+      <h2 class="font-titulo text-lg mb-3">Tu <span class="text-red-500">Pedido</span></h2>
+      <div id="carritoItems" class="space-y-2 mb-3"></div>
+      <div class="border-t border-zinc-800 pt-3 mb-4 flex justify-between font-extrabold text-lg">
+        <span>Total:</span>
+        <span id="carritoTotal" class="text-red-500">$0</span>
+      </div>
+      <form id="formPedido" class="space-y-3">
+        <input id="cliNombre" required placeholder="Tu nombre" class="w-full rounded-xl bg-zinc-900 border border-zinc-700 px-3 py-2.5 text-sm text-white" />
+        <input id
