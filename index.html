@@ -24,6 +24,12 @@
     }
     .titulo-letras span { display: inline-block; animation: colorLetra 2.4s ease-in-out infinite; }
 
+    @keyframes flotarHero {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .hero-animado { animation: flotarHero 3s ease-in-out infinite; }
+
     @keyframes ondaPuntos {
       0%, 100% { transform: translateY(0); }
       50% { transform: translateY(-2px); }
@@ -58,6 +64,7 @@
     .modal { position: fixed; inset: 0; background: rgba(0,0,0,.86); z-index: 70; display: flex; align-items: center; justify-content: center; padding: 14px; overflow-y: auto; }
     .modal-box { width: 100%; max-width: 520px; max-height: 90vh; overflow-y: auto; background: #09090b; border: 2px solid #dc2626; border-radius: 16px; padding: 16px; }
     .aviso-cerrado { background: #450a0a; border: 1px solid #dc2626; color: #fecaca; border-radius: 12px; padding: 10px 12px; font-size: 12px; margin-bottom: 12px; }
+    .hero-box { background: #141417; border: 1px solid #7f1d1d; border-radius: 18px; padding: 16px; margin: 18px 0; display: flex; justify-content: center; }
   </style>
 </head>
 <body>
@@ -73,14 +80,30 @@
       <strong>ALMACÉN PAPACHULO</strong>
       <a class="btn btn-sm btn-blanco" style="text-decoration:none;" href="https://wa.me/56998498115?text=Hola%20Almac%C3%A9n%20Papachulo%2C%20necesito%20soporte." target="_blank" rel="noopener noreferrer">Soporte</a>
     </div>
-    <div class="narrow" style="text-align:center; padding-top:34px;">
+    <div class="narrow" style="text-align:center; padding-top:26px;">
       <h1 class="titulo-letras" data-animar="Almacén Papachulo" style="margin:0; font-size:28px; font-weight:900;">Almacén Papachulo</h1>
-      <p style="color:#d4d4d8; margin:10px 0 4px;">Ubicado: Patriota José Miguel Carrera 604, Colina</p>
+      <p style="color:#d4d4d8; margin:8px 0 4px;">Ubicado: Patriota José Miguel Carrera 604, Colina</p>
       <p style="color:#a1a1aa; font-size:12px;">Pago obligatorio previo · Sin cancelación ni reembolso</p>
-      <div class="card" style="margin:22px 0;"><b style="font-size:34px; color:#ef4444;">AP</b></div>
-      <button type="button" class="btn btn-rojo" onclick="ir('login')">INICIAR SESIÓN</button>
-      <button type="button" class="btn btn-blanco" onclick="ir('registro')">REGÍSTRATE</button>
-      <button type="button" class="btn btn-oscuro" onclick="entrarCatalogo()">Continuar como invitado</button>
+
+      <div class="hero-box">
+        <svg class="hero-animado" viewBox="0 0 220 150" width="210" height="145" aria-hidden="true">
+          <rect x="65" y="12" width="90" height="128" rx="16" fill="#09090b" stroke="#ffffff" stroke-width="3.5" />
+          <rect x="73" y="26" width="74" height="94" rx="8" fill="#18181b" />
+          <!-- Bolsa de almacén -->
+          <path d="M92 64 H128 L133 106 H87 Z" fill="#dc2626" stroke="#ffffff" stroke-width="2" />
+          <path d="M101 64 C101 52, 119 52, 119 64" fill="none" stroke="#ffffff" stroke-width="2.5" />
+          <!-- Botella -->
+          <rect x="34" y="68" width="18" height="44" rx="5" fill="#27272a" stroke="#ef4444" stroke-width="2" />
+          <rect x="39" y="54" width="8" height="15" rx="2" fill="#ffffff" />
+          <!-- Caja / producto -->
+          <rect x="166" y="76" width="28" height="28" rx="5" fill="#ffffff" />
+          <path d="M173 90 L178 95 L188 83" fill="none" stroke="#dc2626" stroke-width="3" stroke-linecap="round" />
+        </svg>
+      </div>
+
+      <button id="btnBienvenidaLogin" type="button" class="btn btn-rojo">INICIAR SESIÓN</button>
+      <button id="btnBienvenidaRegistro" type="button" class="btn btn-blanco">REGÍSTRATE</button>
+      <button id="btnBienvenidaInvitado" type="button" class="btn btn-oscuro">Continuar como invitado</button>
     </div>
   </section>
 
@@ -312,24 +335,14 @@
     const fmtCLP = (n) => '$' + Number(n || 0).toLocaleString('es-CL') + ' CLP';
     const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
-    document.querySelectorAll('.titulo-letras').forEach(el => {
-      const t = el.getAttribute('data-animar') || el.textContent;
-      el.innerHTML = [...t].map((c, i) => c === ' ' ? ' ' : `<span style="animation-delay:${i * 0.11}s">${c}</span>`).join('');
-    });
-
-    function estaAbierto() { const h = new Date().getHours(); return h >= 10 && h < 22; }
-    function actualizarHorario() {
-      const ab = estaAbierto();
-      document.getElementById('estadoDot').className = 'dot-estado ' + (ab ? 'dot-abierto' : 'dot-cerrado');
-      document.getElementById('estadoTexto').textContent = ab ? 'ABIERTO' : 'CERRADO';
-      document.getElementById('avisoCerrado').classList.toggle('oculto', ab);
-      document.getElementById('btnConfirmar').disabled = !ab;
-    }
-
     function ir(v) {
-      VISTAS.forEach(x => document.getElementById('vista-' + x).classList.toggle('oculto', x !== v));
-      window.scrollTo(0, 0);
+      for (let i = 0; i < VISTAS.length; i++) {
+        const el = document.getElementById('vista-' + VISTAS[i]);
+        if (el) el.className = (VISTAS[i] === v) ? '' : 'oculto';
+      }
+      try { window.scrollTo(0, 0); } catch (_) {}
     }
+
     function abrirDrawer() { actualizarRoles(); document.getElementById('drawerMenu').classList.remove('oculto'); }
     function cerrarDrawer() { document.getElementById('drawerMenu').classList.add('oculto'); }
     function abrirModal(id) {
@@ -341,15 +354,4 @@
     function rolActual() { return (usuario && usuario.rol) ? usuario.rol : 'Comprador'; }
     function actualizarRoles() {
       const r = rolActual();
-      document.getElementById('drawerRol').textContent = r;
-      document.getElementById('btnDelivery').classList.toggle('oculto', !(r === 'Delivery' || r === 'Owner'));
-      document.getElementById('btnAdmin').classList.toggle('oculto', r !== 'Owner');
-    }
-
-    function entrarCatalogo() { actualizarRoles(); ir('catalogo'); cargarProductos(); }
-    function cerrarSesion() { usuario = null; try { localStorage.removeItem('papachulo_user'); } catch {} actualizarRoles(); ir('bienvenida'); }
-
-    async function sbFetch(path, opts = {}) {
-      const r = await fetch(SB_URL + '/rest/v1/' + path, {
-        ...opts,
-        headers: { apikey: SB_KEY, A
+      document.getEleme
