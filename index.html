@@ -6,265 +6,350 @@
   <title>Almacén Papachulo | Colina</title>
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: rgba(220,38,38,.35); }
-    html, body { margin: 0; padding: 0; background: #09090b; color: #ffffff; font-family: system-ui, -apple-system, sans-serif; }
+    html, body { margin: 0; padding: 0; background: #09090b; color: #ffffff; font-family: system-ui, -apple-system, sans-serif; overflow-x: hidden; }
     .oculto { display: none !important; }
-    .cinta { background: #7f1d1d; color: #fff; font-size: 12px; padding: 6px 10px; text-align: center; }
-    .topbar { background: #000; border-bottom: 2px solid #dc2626; padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .narrow { max-width: 480px; margin: 0 auto; padding: 18px; }
+
+    /* Solo elementos NO interactivos animados */
+    @keyframes pulsoEstado {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.3); opacity: .65; }
+    }
+    .dot-estado { width: 10px; height: 10px; border-radius: 999px; display: inline-block; animation: pulsoEstado 1.6s ease-in-out infinite; }
+    .dot-abierto { background: #22c55e; }
+    .dot-cerrado { background: #ef4444; }
+
+    @keyframes colorLetra {
+      0%, 100% { color: #ffffff; }
+      50% { color: #ef4444; }
+    }
+    .titulo-letras span { display: inline-block; animation: colorLetra 2.4s ease-in-out infinite; }
+
+    @keyframes ondaPuntos {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-2px); }
+    }
+    .tres-puntos span { display: block; width: 5px; height: 5px; border-radius: 999px; background: #ffffff; margin: 3px auto; animation: ondaPuntos 1.3s ease-in-out infinite; }
+    .tres-puntos span:nth-child(2) { background: #ef4444; animation-delay: .18s; }
+    .tres-puntos span:nth-child(3) { animation-delay: .36s; }
+
+    /* Controles SIN animación */
+    .cinta { background: #450a0a; border-bottom: 1px solid #991b1b; padding: 6px 10px; text-align: center; font-size: 12px; }
+    .topbar { background: #000000; border-bottom: 2px solid #dc2626; padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px; position: sticky; top: 0; z-index: 30; }
     .wrap { max-width: 980px; margin: 0 auto; padding: 16px; }
-    .btn { width: 100%; padding: 14px; border-radius: 12px; font-weight: 800; font-size: 15px; border: 0; cursor: pointer; margin-top: 10px; display: block; }
-    .btn-rojo { background: #dc2626; color: #fff; }
-    .btn-blanco { background: #fff; color: #09090b; }
-    .btn-oscuro { background: #18181b; color: #fff; border: 1px solid #3f3f46; }
-    .btn-sm { width: auto; padding: 8px 12px; margin-top: 0; font-size: 12px; border-radius: 10px; display: inline-block; }
-    .input, .select, .textarea { width: 100%; padding: 11px 13px; border-radius: 10px; border: 1px solid #3f3f46; background: #18181b; color: #fff; font-size: 14px; margin: 6px 0 12px; }
+    .narrow { max-width: 480px; margin: 0 auto; padding: 18px; }
+    .btn { width: 100%; padding: 13px 14px; border-radius: 12px; font-weight: 800; font-size: 14px; border: 0; cursor: pointer; margin-top: 8px; }
+    .btn-rojo { background: #dc2626; color: #ffffff; }
+    .btn-blanco { background: #ffffff; color: #09090b; }
+    .btn-oscuro { background: #18181b; color: #ffffff; border: 1px solid #3f3f46; }
+    .btn-sm { width: auto; padding: 8px 12px; margin-top: 0; font-size: 12px; border-radius: 10px; }
+    .btn-puntos { width: 42px; height: 42px; border-radius: 12px; background: #18181b; border: 1px solid #dc2626; cursor: pointer; padding: 4px; flex-shrink: 0; }
+    .input, .select, .textarea { width: 100%; padding: 11px 13px; border-radius: 10px; border: 1px solid #3f3f46; background: #18181b; color: #ffffff; font-size: 14px; margin-top: 6px; margin-bottom: 10px; }
     .card { background: #141417; border: 1px solid #27272a; border-radius: 14px; padding: 14px; margin-bottom: 12px; }
     .grid-prod { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
     @media (min-width: 768px) { .grid-prod { grid-template-columns: repeat(3, 1fr); } }
     .prod { background: #141417; border: 1px solid #27272a; border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; }
-    .prod img { width: 100%; height: 130px; object-fit: cover; background: #000; }
+    .prod img { width: 100%; height: 132px; object-fit: cover; background: #000; cursor: pointer; }
     .prod-body { padding: 10px; display: flex; flex-direction: column; flex: 1; }
-    #errBox { display: none; background: #450a0a; color: #fecaca; border: 1px solid #ef4444; padding: 10px; font-size: 12px; margin: 10px; border-radius: 10px; word-break: break-word; }
+    .badge { display: inline-block; font-size: 10px; font-weight: 800; padding: 3px 7px; border-radius: 999px; background: #27272a; color: #fca5a5; }
+    .barra-bg { width: 100%; height: 9px; background: #27272a; border-radius: 999px; overflow: hidden; margin-top: 6px; }
+    .barra-fill { height: 100%; background: #dc2626; }
+    .drawer { position: fixed; inset: 0; background: rgba(0,0,0,.82); z-index: 60; display: flex; }
+    .drawer-panel { width: 300px; max-width: 86vw; height: 100%; background: #09090b; border-right: 2px solid #dc2626; padding: 16px; overflow-y: auto; }
+    .modal { position: fixed; inset: 0; background: rgba(0,0,0,.86); z-index: 70; display: flex; align-items: center; justify-content: center; padding: 14px; overflow-y: auto; }
+    .modal-box { width: 100%; max-width: 520px; max-height: 90vh; overflow-y: auto; background: #09090b; border: 2px solid #dc2626; border-radius: 16px; padding: 16px; }
+    .aviso-cerrado { background: #450a0a; border: 1px solid #dc2626; color: #fecaca; border-radius: 12px; padding: 10px 12px; font-size: 12px; margin-bottom: 12px; }
   </style>
-  <script>
-    window.addEventListener('error', function (e) {
-      var b = document.getElementById('errBox');
-      if (b) { b.style.display = 'block'; b.textContent = 'Error JS: ' + e.message + ' (línea ' + e.lineno + ')'; }
-    });
-  </script>
 </head>
 <body>
-  <div id="errBox"></div>
 
   <div class="cinta">
-    <b id="lblEstado">ABIERTO</b> · Almacén Papachulo · 10:00 AM – 10:00 PM
+    <span id="estadoDot" class="dot-estado dot-abierto"></span>
+    <b id="estadoTexto">ABIERTO</b> · Almacén Papachulo · Atención diaria <b>10:00 AM – 10:00 PM</b>
   </div>
 
-  <!-- BIENVENIDA -->
-  <section id="v-bienvenida">
+  <!-- 1. BIENVENIDA (SIN BOTÓN VOLVER) -->
+  <section id="vista-bienvenida">
     <div class="topbar">
       <strong>ALMACÉN PAPACHULO</strong>
-      <a class="btn btn-sm btn-blanco" style="text-decoration:none;" href="https://wa.me/56998498115?text=Hola%20Almac%C3%A9n%20Papachulo." target="_blank" rel="noopener noreferrer">Soporte</a>
+      <a class="btn btn-sm btn-blanco" style="text-decoration:none;" href="https://wa.me/56998498115?text=Hola%20Almac%C3%A9n%20Papachulo%2C%20necesito%20soporte." target="_blank" rel="noopener noreferrer">Soporte</a>
     </div>
-    <div class="narrow" style="text-align:center; padding-top:28px;">
-      <h1 style="margin:0; font-size:28px;">Almacén <span style="color:#ef4444;">Papachulo</span></h1>
-      <p style="color:#d4d4d8; margin:8px 0;">Ubicado: Patriota José Miguel Carrera 604, Colina</p>
-      <div class="card"><b>AP</b> · Pago obligatorio previo · Sin reembolso</div>
-
-      <button id="btnGoLogin" type="button" class="btn btn-rojo">INICIAR SESIÓN</button>
-      <button id="btnGoRegistro" type="button" class="btn btn-blanco">REGÍSTRATE</button>
-      <button id="btnGoInvitado" type="button" class="btn btn-oscuro">Continuar como invitado</button>
+    <div class="narrow" style="text-align:center; padding-top:34px;">
+      <h1 class="titulo-letras" data-animar="Almacén Papachulo" style="margin:0; font-size:28px; font-weight:900;">Almacén Papachulo</h1>
+      <p style="color:#d4d4d8; margin:10px 0 4px;">Ubicado: Patriota José Miguel Carrera 604, Colina</p>
+      <p style="color:#a1a1aa; font-size:12px;">Pago obligatorio previo · Sin cancelación ni reembolso</p>
+      <div class="card" style="margin:22px 0;"><b style="font-size:34px; color:#ef4444;">AP</b></div>
+      <button type="button" class="btn btn-rojo" onclick="ir('login')">INICIAR SESIÓN</button>
+      <button type="button" class="btn btn-blanco" onclick="ir('registro')">REGÍSTRATE</button>
+      <button type="button" class="btn btn-oscuro" onclick="entrarCatalogo()">Continuar como invitado</button>
     </div>
   </section>
 
-  <!-- LOGIN -->
-  <section id="v-login" class="oculto">
+  <!-- 2. LOGIN -->
+  <section id="vista-login" class="oculto">
     <div class="topbar">
-      <button type="button" class="btn btn-sm btn-oscuro" onclick="mostrar('v-bienvenida')">Volver</button>
+      <button type="button" class="btn btn-sm btn-oscuro" onclick="ir('bienvenida')">Volver</button>
       <strong>Iniciar sesión</strong>
       <span></span>
     </div>
     <div class="narrow">
-      <form id="fLogin">
+      <button type="button" class="btn btn-blanco" onclick="alert('Activa Google OAuth en Supabase para login directo.')">Continuar con Google</button>
+      <form onsubmit="hacerLogin(event)">
         <label>Teléfono o correo</label>
-        <input id="lTel" class="input" required placeholder="+56 9 1234 5678" />
+        <input id="loginTel" class="input" required placeholder="+56 9 1234 5678" />
         <label>Contraseña</label>
-        <input id="lPass" class="input" type="password" required placeholder="Contraseña" />
+        <input id="loginPass" class="input" type="password" required placeholder="Tu contraseña" />
         <button type="submit" class="btn btn-rojo">Ingresar</button>
       </form>
     </div>
   </section>
 
-  <!-- REGISTRO -->
-  <section id="v-registro" class="oculto">
+  <!-- 3. REGISTRO -->
+  <section id="vista-registro" class="oculto">
     <div class="topbar">
-      <button type="button" class="btn btn-sm btn-oscuro" onclick="mostrar('v-bienvenida')">Volver</button>
+      <button type="button" class="btn btn-sm btn-oscuro" onclick="ir('bienvenida')">Volver</button>
       <strong>Regístrate</strong>
       <span></span>
     </div>
     <div class="narrow">
-      <form id="fRegistro">
+      <form onsubmit="hacerRegistro(event)">
         <label>Nombre completo</label>
-        <input id="rNombre" class="input" required placeholder="Tu nombre" />
+        <input id="regNombre" class="input" required placeholder="Ej. Cristóbal Pérez" />
         <label>Celular (+56)</label>
-        <input id="rTel" class="input" required placeholder="9 1234 5678" />
+        <input id="regTel" class="input" required placeholder="9 1234 5678" />
         <label>Contraseña</label>
-        <input id="rPass" class="input" type="password" required minlength="4" placeholder="Contraseña" />
+        <input id="regPass" class="input" type="password" required minlength="6" placeholder="Mínimo 6 caracteres" />
         <label style="display:flex; gap:8px; font-size:12px; margin-bottom:10px;">
           <input type="checkbox" required checked />
-          <span>Acepto pago previo, sin cancelación ni reembolso.</span>
+          <span>Entro como Comprador. Pago previo obligatorio, sin cancelación ni reembolso.</span>
         </label>
         <button type="submit" class="btn btn-rojo">Registrarme</button>
       </form>
     </div>
   </section>
 
-  <!-- CATÁLOGO -->
-  <section id="v-catalogo" class="oculto">
+  <!-- 4. CATÁLOGO (CON 3 PUNTOS, SIN VOLVER) -->
+  <section id="vista-catalogo" class="oculto">
     <div class="topbar">
-      <button type="button" class="btn btn-sm btn-oscuro" onclick="mostrar('v-bienvenida')">Volver</button>
-      <div style="text-align:center;">
-        <b>Almacén Papachulo</b>
-        <div style="font-size:11px; color:#d4d4d8;">Ubicado: Patriota José Miguel Carrera 604, Colina</div>
+      <button type="button" class="btn-puntos tres-puntos" aria-label="Menú" onclick="abrirDrawer()">
+        <span></span><span></span><span></span>
+      </button>
+      <div style="text-align:center; min-width:0; flex:1;">
+        <div class="titulo-letras" data-animar="Almacén Papachulo" style="font-weight:900; font-size:16px;">Almacén Papachulo</div>
+        <div style="font-size:11px; color:#d4d4d8; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Ubicado: Patriota José Miguel Carrera 604, Colina</div>
       </div>
-      <button type="button" class="btn btn-sm btn-rojo" onclick="abrirCarrito()">Carrito (<span id="cCount">0</span>)</button>
+      <button type="button" class="btn btn-sm btn-rojo" onclick="abrirCarrito()">Carrito (<span id="cartCount">0</span>)</button>
     </div>
+
     <div class="wrap">
-      <input id="qProd" class="input" placeholder="Buscar producto..." />
-      <div id="gridProd" class="grid-prod"></div>
-      <p id="msgVacio" style="text-align:center; color:#a1a1aa;">Sin productos aún.</p>
+      <div id="avisoCerrado" class="aviso-cerrado oculto">
+        Cerrado ahora (10:00 AM – 10:00 PM). Puedes agregar al carrito, pero no confirmar ni pagar.
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+        <input id="buscar" class="input" style="margin:0; flex:1; min-width:190px;" placeholder="Buscar producto..." oninput="renderProductos()" />
+        <select id="categoria" class="select" style="margin:0; width:auto;" onchange="renderProductos()">
+          <option value="">Todas las categorías</option>
+          <option value="Alimentos">Alimentos</option>
+          <option value="Bebidas">Bebidas</option>
+          <option value="Oficios">Oficios</option>
+          <option value="Aseo">Aseo</option>
+          <option value="Otros">Otros</option>
+        </select>
+      </div>
+      <div id="gridProductos" class="grid-prod"></div>
+      <p id="vacio" style="text-align:center; color:#a1a1aa; padding:32px 0;">Sin productos publicados aún.</p>
     </div>
   </section>
 
-  <!-- CARRITO -->
-  <section id="v-carrito" class="oculto">
+  <!-- 5. DETALLE -->
+  <section id="vista-detalle" class="oculto">
     <div class="topbar">
-      <button type="button" class="btn btn-sm btn-oscuro" onclick="mostrar('v-catalogo')">Volver</button>
-      <strong>Carrito</strong>
+      <button type="button" class="btn btn-sm btn-oscuro" onclick="ir('catalogo')">Volver</button>
+      <strong>Detalle</strong>
+      <button type="button" class="btn btn-sm btn-rojo" onclick="abrirCarrito()">Carrito (<span id="cartCountDet">0</span>)</button>
+    </div>
+    <div class="wrap" id="detalleBody"></div>
+  </section>
+
+  <!-- 6. DELIVERY -->
+  <section id="vista-delivery" class="oculto">
+    <div class="topbar">
+      <button type="button" class="btn btn-sm btn-oscuro" onclick="ir('catalogo')">Volver</button>
+      <strong>Delivery</strong>
+      <button type="button" class="btn btn-sm btn-oscuro" onclick="cargarPedidos()">Actualizar</button>
+    </div>
+    <div class="wrap" id="listaDelivery"></div>
+  </section>
+
+  <!-- 7. ADMINISTRACIÓN -->
+  <section id="vista-admin" class="oculto">
+    <div class="topbar">
+      <button type="button" class="btn btn-sm btn-oscuro" onclick="ir('catalogo')">Volver</button>
+      <strong>Administración</strong>
       <span></span>
     </div>
     <div class="narrow">
-      <div id="listaCarrito" class="card">Vacío</div>
-      <div class="card">Total: <b id="totalCarrito">$0 CLP</b></div>
-      <form id="fPedido">
-        <input id="pNombre" class="input" required placeholder="Tu nombre" />
-        <input id="pTel" class="input" required placeholder="Tu teléfono" />
-        <input id="pDir" class="input" required placeholder="Dirección o GPS" />
-        <button id="btnGPS" type="button" class="btn btn-blanco">Usar GPS</button>
-        <input id="pComp" class="input" required placeholder="N° comprobante de pago" />
-        <button type="submit" class="btn btn-rojo">Confirmar Pedido</button>
+      <form onsubmit="guardarProducto(event)" class="card">
+        <input id="pNombre" class="input" required placeholder="Nombre del producto" />
+        <select id="pCat" class="select">
+          <option value="Alimentos">Alimentos</option>
+          <option value="Bebidas">Bebidas</option>
+          <option value="Oficios">Oficios</option>
+          <option value="Aseo">Aseo</option>
+          <option value="Otros">Otros</option>
+        </select>
+        <input id="pPrecio" class="input" type="number" min="1" required placeholder="Precio CLP (ej. 1000)" />
+        <textarea id="pDesc" class="textarea" rows="2" placeholder="Descripción"></textarea>
+        <input id="pFoto" class="input" type="url" placeholder="URL de foto (opcional)" />
+        <input id="pLimite" class="input" type="number" min="0" value="0" placeholder="Límite por pedido (0 = sin límite)" />
+        <label style="display:flex; gap:8px; font-size:13px; margin-bottom:8px;">
+          <input id="pNovedad" type="checkbox" />
+          <span>Marcar como Novedad / Rápido</span>
+        </label>
+        <button type="submit" class="btn btn-rojo">Publicar producto</button>
       </form>
+      <div id="adminLista"></div>
     </div>
   </section>
+
+  <!-- 8. PRIVADO -->
+  <section id="vista-privado" class="oculto">
+    <div class="topbar">
+      <button type="button" class="btn btn-sm btn-oscuro" onclick="ir('catalogo')">Volver</button>
+      <strong>Privado</strong>
+      <span></span>
+    </div>
+    <div class="narrow">
+      <div class="card">
+        <h3 style="margin:0 0 8px;">Avisos de pedidos</h3>
+        <input id="cfgWhatsapp" class="input" value="56998498115" placeholder="WhatsApp destino" />
+        <label style="display:flex; gap:8px; font-size:13px; margin-bottom:6px;"><input id="cfgWeb" type="checkbox" checked /> Aviso en Web (Delivery)</label>
+        <label style="display:flex; gap:8px; font-size:13px;"><input id="cfgWA" type="checkbox" checked /> Aviso por WhatsApp</label>
+        <button type="button" class="btn btn-rojo" onclick="guardarPrivado()">Guardar configuración</button>
+      </div>
+      <div class="card">
+        <h3 style="margin:0 0 8px;">Roles de usuarios</h3>
+        <div id="listaRoles"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DRAWER 3 PUNTOS -->
+  <div id="drawerMenu" class="drawer oculto" onclick="if(event.target===this)cerrarDrawer()">
+    <div class="drawer-panel">
+      <button type="button" class="btn btn-sm btn-oscuro" onclick="cerrarDrawer()">Volver</button>
+      <div class="card" style="margin-top:12px; font-size:12px;">
+        <div><b>Rol:</b> <span id="drawerRol" class="badge">Comprador</span></div>
+      </div>
+      <button type="button" id="btnDelivery" class="btn btn-oscuro oculto" onclick="cerrarDrawer(); cargarPedidos(); ir('delivery')">Delivery</button>
+      <button type="button" id="btnAdmin" class="btn btn-oscuro oculto" onclick="cerrarDrawer(); pedirAdmin()">Administración</button>
+      <button type="button" class="btn btn-oscuro" onclick="cerrarDrawer(); abrirModal('modalPedidos')">Mis pedidos / En camino</button>
+      <button type="button" class="btn btn-oscuro" onclick="cerrarDrawer(); abrirModal('modalReglas')">Reglas y Términos</button>
+      <button type="button" class="btn btn-oscuro" onclick="cerrarDrawer(); pedirPrivado()">Privado</button>
+      <button type="button" class="btn btn-rojo" onclick="cerrarDrawer(); cerrarSesion()">Cerrar sesión</button>
+    </div>
+  </div>
+
+  <!-- MODAL CARRITO -->
+  <div id="modalCarrito" class="modal oculto">
+    <div class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <button type="button" class="btn btn-sm btn-oscuro" onclick="cerrarModal('modalCarrito')">Volver</button>
+        <h3 style="margin:0;">Tu Carrito</h3>
+        <button type="button" class="btn btn-sm btn-oscuro" onclick="limpiarCarrito()">Limpiar</button>
+      </div>
+      <div id="carritoItems"></div>
+      <div class="card">Total: <b id="carritoTotal" style="color:#ef4444;">$0 CLP</b></div>
+      <form onsubmit="enviarPedido(event)">
+        <input id="cliNombre" class="input" required placeholder="Tu nombre" />
+        <input id="cliTel" class="input" required placeholder="Tu teléfono (+56 9...)" />
+        <input id="cliDir" class="input" required placeholder="Dirección o GPS" />
+        <button type="button" class="btn btn-blanco" onclick="usarGPS()">Usar ubicación GPS (Colina)</button>
+        <select id="cliPago" class="select">
+          <option value="Transferencia bancaria">Transferencia bancaria</option>
+          <option value="CuentaRUT">CuentaRUT</option>
+          <option value="Link de pago">Link de pago</option>
+        </select>
+        <input id="cliComp" class="input" required placeholder="N° comprobante de pago" />
+        <label style="display:flex; gap:8px; font-size:12px; margin-bottom:8px;">
+          <input type="checkbox" required />
+          <span>Pago obligatorio previo, sin cancelación ni reembolso.</span>
+        </label>
+        <button type="button" class="btn btn-oscuro" onclick="copiarResumen()">Copiar resumen WhatsApp</button>
+        <button id="btnConfirmar" type="submit" class="btn btn-rojo">Confirmar Pedido</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL MIS PEDIDOS -->
+  <div id="modalPedidos" class="modal oculto">
+    <div class="modal-box">
+      <button type="button" class="btn btn-sm btn-oscuro" onclick="cerrarModal('modalPedidos')">Volver</button>
+      <h3>Mis pedidos / En camino</h3>
+      <div id="listaPedidosCliente"></div>
+    </div>
+  </div>
+
+  <!-- MODAL REGLAS -->
+  <div id="modalReglas" class="modal oculto">
+    <div class="modal-box">
+      <button type="button" class="btn btn-sm btn-oscuro" onclick="cerrarModal('modalReglas')">Volver</button>
+      <h3>Reglas y Términos</h3>
+      <p style="font-size:13px; color:#d4d4d8;">Horario: 10:00 AM – 10:00 PM · Ubicado: Patriota José Miguel Carrera 604, Colina.</p>
+      <p style="font-size:13px; color:#d4d4d8;">Pago obligatorio previo, sin cancelación ni reembolso · WhatsApp: +56 9 9849 8115.</p>
+    </div>
+  </div>
 
   <script>
     const SB_URL = 'https://heokpuehkqszwiicfeqh.supabase.co';
     const SB_KEY = 'sb_publishable_PRjOtwSw3yaL8t6xoNQR5Q_MONn6Y1A';
-    const VISTAS = ['v-bienvenida', 'v-login', 'v-registro', 'v-catalogo', 'v-carrito'];
-    let productos = [];
-    let carrito = [];
-    let usuario = null;
+    const ALMACEN_LAT = -33.191010, ALMACEN_LNG = -70.671602;
+    const VISTAS = ['bienvenida','login','registro','catalogo','detalle','delivery','admin','privado'];
 
-    function mostrar(id) {
-      for (let i = 0; i < VISTAS.length; i++) {
-        const el = document.getElementById(VISTAS[i]);
-        if (el) el.className = (VISTAS[i] === id) ? '' : 'oculto';
-      }
+    let productos = [], carrito = [], pedidos = [], clientes = [], usuario = null;
+    let coords = { lat: null, lng: null, km: null, tiempo: null };
+    let configPriv = { whatsapp: '56998498115', web: true, wa: true };
+
+    const fmtCLP = (n) => '$' + Number(n || 0).toLocaleString('es-CL') + ' CLP';
+    const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+
+    document.querySelectorAll('.titulo-letras').forEach(el => {
+      const t = el.getAttribute('data-animar') || el.textContent;
+      el.innerHTML = [...t].map((c, i) => c === ' ' ? ' ' : `<span style="animation-delay:${i * 0.11}s">${c}</span>`).join('');
+    });
+
+    function estaAbierto() { const h = new Date().getHours(); return h >= 10 && h < 22; }
+    function actualizarHorario() {
+      const ab = estaAbierto();
+      document.getElementById('estadoDot').className = 'dot-estado ' + (ab ? 'dot-abierto' : 'dot-cerrado');
+      document.getElementById('estadoTexto').textContent = ab ? 'ABIERTO' : 'CERRADO';
+      document.getElementById('avisoCerrado').classList.toggle('oculto', ab);
+      document.getElementById('btnConfirmar').disabled = !ab;
+    }
+
+    function ir(v) {
+      VISTAS.forEach(x => document.getElementById('vista-' + x).classList.toggle('oculto', x !== v));
       window.scrollTo(0, 0);
     }
+    function abrirDrawer() { actualizarRoles(); document.getElementById('drawerMenu').classList.remove('oculto'); }
+    function cerrarDrawer() { document.getElementById('drawerMenu').classList.add('oculto'); }
+    function abrirModal(id) {
+      if (id === 'modalPedidos') cargarPedidos().then(renderPedidosCliente);
+      document.getElementById(id).classList.remove('oculto');
+    }
+    function cerrarModal(id) { document.getElementById(id).classList.add('oculto'); }
 
-    function fmt(n) { return '$' + Number(n || 0).toLocaleString('es-CL') + ' CLP'; }
-
-    function actualizarEstadoHorario() {
-      const h = new Date().getHours();
-      const abierto = h >= 10 && h < 22;
-      document.getElementById('lblEstado').textContent = abierto ? 'ABIERTO' : 'CERRADO';
+    function rolActual() { return (usuario && usuario.rol) ? usuario.rol : 'Comprador'; }
+    function actualizarRoles() {
+      const r = rolActual();
+      document.getElementById('drawerRol').textContent = r;
+      document.getElementById('btnDelivery').classList.toggle('oculto', !(r === 'Delivery' || r === 'Owner'));
+      document.getElementById('btnAdmin').classList.toggle('oculto', r !== 'Owner');
     }
 
-    async function cargarProductos() {
-      try {
-        const r = await fetch(SB_URL + '/rest/v1/productos?activo=eq.true&order=id.desc', {
-          headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY }
-        });
-        if (r.ok) productos = await r.json();
-      } catch (_) {}
-      renderProductos();
-    }
+    function entrarCatalogo() { actualizarRoles(); ir('catalogo'); cargarProductos(); }
+    function cerrarSesion() { usuario = null; try { localStorage.removeItem('papachulo_user'); } catch {} actualizarRoles(); ir('bienvenida'); }
 
-    function renderProductos() {
-      const q = (document.getElementById('qProd').value || '').toLowerCase();
-      const list = productos.filter(p => (p.nombre || '').toLowerCase().includes(q));
-      const g = document.getElementById('gridProd');
-      const v = document.getElementById('msgVacio');
-      if (!list.length) { g.innerHTML = ''; v.style.display = 'block'; return; }
-      v.style.display = 'none';
-      g.innerHTML = list.map(p => (
-        '<div class="prod">' +
-          (p.foto_url ? '<img src="' + p.foto_url + '" />' : '') +
-          '<div class="prod-body"><b>' + p.nombre + '</b><span>' + fmt(p.precio) + '</span>' +
-          '<button type="button" class="btn btn-sm btn-rojo" style="margin-top:8px;" onclick="addCart(' + p.id + ')">Agregar</button></div>' +
-        '</div>'
-      )).join('');
-    }
-
-    function addCart(id) {
-      const p = productos.find(x => x.id === id);
-      if (!p) return;
-      const ex = carrito.find(x => x.id === id);
-      if (ex) ex.cantidad++; else carrito.push({ id: p.id, nombre: p.nombre, precio: p.precio, cantidad: 1 });
-      renderCarrito();
-    }
-
-    function abrirCarrito() { renderCarrito(); mostrar('v-carrito'); }
-
-    function renderCarrito() {
-      const cant = carrito.reduce((a, b) => a + b.cantidad, 0);
-      const total = carrito.reduce((a, b) => a + b.precio * b.cantidad, 0);
-      document.getElementById('cCount').textContent = cant;
-      document.getElementById('totalCarrito').textContent = fmt(total);
-      document.getElementById('listaCarrito').innerHTML = carrito.length
-        ? carrito.map(i => '<div>' + i.nombre + ' x' + i.cantidad + ' — ' + fmt(i.precio * i.cantidad) + '</div>').join('')
-        : 'Vacío';
-    }
-
-    document.getElementById('btnGoLogin').addEventListener('click', () => mostrar('v-login'));
-    document.getElementById('btnGoRegistro').addEventListener('click', () => mostrar('v-registro'));
-    document.getElementById('btnGoInvitado').addEventListener('click', () => { mostrar('v-catalogo'); cargarProductos(); });
-    document.getElementById('qProd').addEventListener('input', renderProductos);
-
-    document.getElementById('btnGPS').addEventListener('click', () => {
-      if (!navigator.geolocation) return alert('Sin GPS');
-      navigator.geolocation.getCurrentPosition(pos => {
-        document.getElementById('pDir').value = 'GPS ' + pos.coords.latitude.toFixed(6) + ', ' + pos.coords.longitude.toFixed(6);
-      }, err => alert('GPS: ' + err.message));
-    });
-
-    document.getElementById('fRegistro').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      usuario = { nombre: document.getElementById('rNombre').value.trim(), telefono: '+56 ' + document.getElementById('rTel').value.trim() };
-      try {
-        await fetch(SB_URL + '/rest/v1/clientes', {
-          method: 'POST',
-          headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' },
-          body: JSON.stringify({ nombre: usuario.nombre, telefono: usuario.telefono, password: document.getElementById('rPass').value, rol: 'Comprador' })
-        });
-      } catch (_) {}
-      mostrar('v-catalogo');
-      cargarProductos();
-    });
-
-    document.getElementById('fLogin').addEventListener('submit', (e) => {
-      e.preventDefault();
-      usuario = { nombre: 'Cliente', telefono: document.getElementById('lTel').value.trim() };
-      mostrar('v-catalogo');
-      cargarProductos();
-    });
-
-    document.getElementById('fPedido').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const total = carrito.reduce((a, b) => a + b.precio * b.cantidad, 0);
-      try {
-        await fetch(SB_URL + '/rest/v1/pedidos', {
-          method: 'POST',
-          headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            cliente_nombre: document.getElementById('pNombre').value.trim(),
-            telefono: document.getElementById('pTel').value.trim(),
-            direccion_texto: document.getElementById('pDir').value.trim(),
-            comprobante_pago: document.getElementById('pComp').value.trim(),
-            productos_json: carrito,
-            total: total,
-            estado: 'pagado_en_camino'
-          })
-        });
-      } catch (_) {}
-      carrito = [];
-      renderCarrito();
-      alert('Pedido registrado. Pago obligatorio y sin reembolso.');
-      mostrar('v-catalogo');
-    });
-
-    actualizarEstadoHorario();
-  </script>
-</body>
-</html>
+    async function sbFetch(path, opts = {}) {
+      const r = await fetch(SB_URL + '/rest/v1/' + path, {
+        ...opts,
+        headers: { apikey: SB_KEY, A
