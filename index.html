@@ -4,97 +4,230 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Almacén Papachulo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-</head>
-<body class="bg-slate-50 text-slate-900 min-h-screen">
+  <style>
+    body {
+      font-family: 'Outfit', sans-serif;
+      background-color: #0a0a0a;
+      color: #ffffff;
+    }
+    .font-titulo {
+      font-family: 'Bungee', cursive;
+    }
+    /* Título animado */
+    @keyframes brilloTitulo {
+      0%, 100% {
+        text-shadow: 0 0 8px rgba(220, 38, 38, 0.8), 0 0 18px rgba(220, 38, 38, 0.4);
+        transform: translateY(0px);
+      }
+      50% {
+        text-shadow: 0 0 14px rgba(255, 255, 255, 0.85), 0 0 26px rgba(220, 38, 38, 0.95);
+        transform: translateY(-2px);
+      }
+    }
+    .titulo-animado {
+      animation: brilloTitulo 2.6s ease-in-out infinite;
+    }
+    /* 3 puntos animados de arriba abajo */
+    @keyframes rebotePunto {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+    .punto-1 { animation: rebotePunto 1.1s ease-in-out infinite; }
+    .punto-2 { animation: rebotePunto 1.1s ease-in-out 0.18s infinite; }
+    .punto-3 { animation: rebotePunto 1.1s ease-in-out 0.36s infinite; }
 
-  <header class="bg-emerald-700 text-white sticky top-0 z-30 shadow">
-    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
-      <div>
-        <h1 class="font-bold text-lg leading-tight">Almacén Papachulo</h1>
-        <p class="text-xs text-emerald-100">Patriota José Miguel Carrera 604, Colina</p>
+    /* Entrada suave de tarjetas */
+    @keyframes aparecer {
+      from { opacity: 0; transform: translateY(12px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .card-anim {
+      animation: aparecer 0.4s ease-out both;
+    }
+    .card-anim:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 25px rgba(220, 38, 38, 0.25);
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-neutral-950 text-white">
+
+  <!-- Barra superior -->
+  <header class="bg-black/95 border-b-2 border-red-600 sticky top-0 z-30 backdrop-blur">
+    <div class="max-w-5xl mx-auto px-3 py-3 flex items-center justify-between gap-2">
+      <!-- Botón 3 puntos animados (Menú / Cuenta) -->
+      <button id="btnMenu" aria-label="Menú y cuenta" class="flex flex-col items-center justify-center gap-1 w-10 h-10 rounded-xl bg-neutral-900 border border-red-600/70 hover:bg-red-600/20 transition">
+        <span class="w-1.5 h-1.5 rounded-full bg-white punto-1"></span>
+        <span class="w-1.5 h-1.5 rounded-full bg-red-500 punto-2"></span>
+        <span class="w-1.5 h-1.5 rounded-full bg-white punto-3"></span>
+      </button>
+
+      <div class="text-center flex-1 min-w-0">
+        <h1 class="font-titulo titulo-animado text-base sm:text-xl text-white tracking-wider truncate">
+          Almacén <span class="text-red-500">Papachulo</span>
+        </h1>
+        <p class="text-[11px] text-neutral-400 truncate">Patriota José Miguel Carrera 604, Colina</p>
       </div>
-      <div class="flex items-center gap-2">
-        <button id="btnAdmin" class="bg-emerald-800 hover:bg-emerald-900 px-3 py-1.5 rounded-lg text-sm font-medium">
-          Admin
-        </button>
-        <button id="btnCarrito" class="bg-amber-400 hover:bg-amber-300 text-slate-900 px-3 py-1.5 rounded-lg text-sm font-bold flex items-center gap-1.5">
-          Carrito (<span id="cartCount">0</span>)
-        </button>
-      </div>
+
+      <button id="btnCarrito" class="bg-red-600 hover:bg-red-500 text-white px-3 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 shadow-lg shadow-red-600/30 transition active:scale-95">
+        Carrito (<span id="cartCount">0</span>)
+      </button>
     </div>
   </header>
 
-  <main class="max-w-5xl mx-auto px-4 py-6">
-    <section class="flex flex-col sm:flex-row gap-3 mb-6">
-      <input id="searchInput" type="text" placeholder="Buscar producto..." class="flex-1 rounded-xl border border-slate-300 px-4 py-2.5 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600" />
-      <select id="categoryFilter" class="rounded-xl border border-slate-300 px-4 py-2.5 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600">
+  <main class="max-w-5xl mx-auto px-3 py-5">
+    <!-- Buscador y filtro -->
+    <section class="flex flex-col sm:flex-row gap-2.5 mb-5">
+      <input id="searchInput" type="text" placeholder="Buscar producto..." class="flex-1 rounded-xl border border-neutral-800 bg-neutral-900 text-white placeholder-neutral-500 px-4 py-2.5 focus:outline-none focus:border-red-600 transition" />
+      <select id="categoryFilter" class="rounded-xl border border-neutral-800 bg-neutral-900 text-white px-4 py-2.5 focus:outline-none focus:border-red-600 transition">
         <option value="">Todas las categorías</option>
         <option value="Alimentos">Alimentos</option>
+        <option value="Bebidas">Bebidas</option>
         <option value="Oficios">Oficios</option>
         <option value="Aseo">Aseo</option>
         <option value="Otros">Otros</option>
       </select>
     </section>
 
-    <section id="productosGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></section>
-    <p id="emptyMsg" class="hidden text-center text-slate-500 py-12">Aún no hay productos cargados. Toca <b>Admin</b> arriba para agregar el primero.</p>
+    <!-- Catálogo: 2 por fila en celular, 3 en pantallas más grandes -->
+    <section id="productosGrid" class="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4"></section>
+    <p id="emptyMsg" class="hidden text-center text-neutral-400 py-14 text-sm">
+      Aún no hay productos cargados. Abre el menú de <b>3 puntos</b> arriba a la izquierda para ir a <b>Admin</b>.
+    </p>
   </main>
 
-  <div id="modalDetalle" class="hidden fixed inset-0 bg-black/60 z-40 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-5 relative">
-      <button onclick="cerrarModal('modalDetalle')" class="absolute top-3 right-3 text-slate-400 hover:text-slate-700 text-2xl leading-none">&times;</button>
+  <!-- Menú Lateral (Cuenta + Admin) -->
+  <div id="drawerMenu" class="hidden fixed inset-0 bg-black/75 z-50 flex">
+    <div class="bg-neutral-950 border-r-2 border-red-600 w-72 max-w-[85%] h-full p-5 flex flex-col justify-between">
+      <div>
+        <div class="flex items-center justify-between mb-6">
+          <span class="font-titulo text-lg text-white">Menú</span>
+          <button onclick="cerrarModal('drawerMenu')" class="text-neutral-400 hover:text-white text-2xl leading-none">&times;</button>
+        </div>
+
+        <div id="usuarioBox" class="bg-neutral-900 border border-neutral-800 rounded-2xl p-4 mb-5">
+          <p class="text-xs text-neutral-400 mb-1">Estado de cuenta</p>
+          <p id="usuarioNombre" class="font-bold text-white mb-3">Invitado</p>
+          <button id="btnAbrirAuth" onclick="cerrarModal('drawerMenu'); abrirModal('modalAuth')" class="w-full bg-red-600 hover:bg-red-500 text-white font-bold py-2 rounded-xl text-sm transition">
+            Iniciar sesión / Crear cuenta
+          </button>
+          <button id="btnCerrarSesion" onclick="cerrarSesion()" class="hidden w-full bg-neutral-800 hover:bg-neutral-700 text-white font-bold py-2 rounded-xl text-sm transition">
+            Cerrar sesión
+          </button>
+        </div>
+
+        <div class="space-y-2.5">
+          <button onclick="cerrarModal('drawerMenu'); abrirModal('modalAdmin')" class="w-full text-left bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 px-4 py-3 rounded-xl font-semibold text-sm flex items-center justify-between transition">
+            <span>Panel Admin (Productos)</span>
+            <span class="text-red-500">&rarr;</span>
+          </button>
+        </div>
+      </div>
+
+      <p class="text-[11px] text-neutral-500 text-center">
+        Almacén Papachulo &bull; Colina
+      </p>
+    </div>
+    <div class="flex-1" onclick="cerrarModal('drawerMenu')"></div>
+  </div>
+
+  <!-- Modal Iniciar Sesión / Crear Cuenta -->
+  <div id="modalAuth" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4">
+    <div class="bg-neutral-950 border-2 border-red-600 rounded-2xl max-w-sm w-full p-5 relative">
+      <button onclick="cerrarModal('modalAuth')" class="absolute top-3 right-3 text-neutral-400 hover:text-white text-2xl leading-none">&times;</button>
+      <div class="flex gap-2 mb-4 bg-neutral-900 p-1 rounded-xl">
+        <button id="tabLogin" onclick="cambiarTabAuth('login')" class="flex-1 py-2 rounded-lg text-sm font-bold bg-red-600 text-white">Iniciar sesión</button>
+        <button id="tabRegistro" onclick="cambiarTabAuth('registro')" class="flex-1 py-2 rounded-lg text-sm font-bold text-neutral-400">Crear cuenta</button>
+      </div>
+
+      <form id="formLogin" class="space-y-3">
+        <input id="loginTel" required type="tel" placeholder="Tu teléfono" class="w-full rounded-xl bg-neutral-900 border border-neutral-700 px-3 py-2.5 text-white text-sm focus:border-red-600 focus:outline-none" />
+        <input id="loginPass" required type="password" placeholder="Tu contraseña" class="w-full rounded-xl bg-neutral-900 border border-neutral-700 px-3 py-2.5 text-white text-sm focus:border-red-600 focus:outline-none" />
+        <button type="submit" class="w-full bg-red-600 hover:bg-red-500 text-white font-bold py-2.5 rounded-xl text-sm">Entrar</button>
+      </form>
+
+      <form id="formRegistro" class="hidden space-y-3">
+        <input id="regNombre" required placeholder="Tu nombre completo" class="w-full rounded-xl bg-neutral-900 border border-neutral-700 px-3 py-2.5 text-white text-sm focus:border-red-600 focus:outline-none" />
+        <input id="regTel" required type="tel" placeholder="Tu teléfono (será tu usuario)" class="w-full rounded-xl bg-neutral-900 border border-neutral-700 px-3 py-2.5 text-white text-sm focus:border-red-600 focus:outline-none" />
+        <input id="regPass" required type="password" minlength="4" placeholder="Crea una contraseña" class="w-full rounded-xl bg-neutral-900 border border-neutral-700 px-3 py-2.5 text-white text-sm focus:border-red-600 focus:outline-none" />
+        <button type="submit" class="w-full bg-white hover:bg-neutral-200 text-black font-bold py-2.5 rounded-xl text-sm">Crear cuenta</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Detalle Producto + Reseñas -->
+  <div id="modalDetalle" class="hidden fixed inset-0 bg-black/80 z-40 flex items-center justify-center p-4">
+    <div class="bg-neutral-950 border border-neutral-700 rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-5 relative">
+      <button onclick="cerrarModal('modalDetalle')" class="absolute top-3 right-3 text-neutral-400 hover:text-white text-2xl leading-none">&times;</button>
       <div id="detalleContenido"></div>
     </div>
   </div>
 
-  <div id="modalCarrito" class="hidden fixed inset-0 bg-black/60 z-40 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-5 relative">
-      <button onclick="cerrarModal('modalCarrito')" class="absolute top-3 right-3 text-slate-400 hover:text-slate-700 text-2xl leading-none">&times;</button>
-      <h2 class="text-xl font-bold mb-4">Tu Pedido</h2>
+  <!-- Modal Carrito y Despacho -->
+  <div id="modalCarrito" class="hidden fixed inset-0 bg-black/80 z-40 flex items-center justify-center p-4">
+    <div class="bg-neutral-950 border-2 border-red-600 rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-5 relative">
+      <button onclick="cerrarModal('modalCarrito')" class="absolute top-3 right-3 text-neutral-400 hover:text-white text-2xl leading-none">&times;</button>
+      <h2 class="font-titulo text-lg mb-4">Tu <span class="text-red-500">Pedido</span></h2>
       <div id="carritoItems" class="space-y-2 mb-4"></div>
-      <div class="border-t pt-3 mb-4 flex justify-between font-bold text-lg">
+      <div class="border-t border-neutral-800 pt-3 mb-4 flex justify-between font-extrabold text-lg">
         <span>Total:</span>
-        <span id="carritoTotal">$0</span>
+        <span id="carritoTotal" class="text-red-500">$0</span>
       </div>
 
       <form id="formPedido" class="space-y-3">
-        <input id="cliNombre" required placeholder="Tu nombre" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
-        <input id="cliTelefono" required type="tel" placeholder="Tu número de teléfono (ej. +56 9 1234 5678)" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
-        <input id="cliDireccion" required placeholder="Dirección / referencia" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+        <input id="cliNombre" required placeholder="Tu nombre" class="w-full rounded-xl bg-neutral-900 border border-neutral-700 px-3 py-2.5 text-white text-sm" />
+        <input id="cliTelefono" required type="tel" placeholder="Tu número de teléfono" class="w-full rounded-xl bg-neutral-900 border border-neutral-700 px-3 py-2.5 text-white text-sm" />
+        <input id="cliDireccion" required placeholder="Dirección o usa el botón GPS de abajo" class="w-full rounded-xl bg-neutral-900 border border-neutral-700 px-3 py-2.5 text-white text-sm" />
 
-        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 space-y-2">
-          <button type="button" id="btnUbicacion" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2 rounded-lg text-sm font-medium">
-            Usar mi ubicación actual (calcular tiempo de entrega)
+        <div class="bg-neutral-900 border border-red-600/50 rounded-xl p-3 space-y-2">
+          <button type="button" id="btnUbicacion" class="w-full bg-white hover:bg-neutral-200 text-black font-bold py-2 rounded-lg text-sm transition">
+            Usar mi ubicación actual (GPS)
           </button>
-          <p id="ubicacionInfo" class="text-xs text-emerald-900 text-center">Aún no se calcula la distancia.</p>
+          <p id="ubicacionInfo" class="text-xs text-neutral-300 text-center">Toca el botón para detectar y rellenar tu ubicación.</p>
         </div>
 
-        <button type="submit" class="w-full bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold py-2.5 rounded-xl">
-          Confirmar Pedido
+        <!-- Aviso obligatorio de pago y no reembolso -->
+        <div class="bg-red-950/60 border border-red-600 rounded-xl p-3 text-xs text-red-200 space-y-1">
+          <p class="font-extrabold text-white">Condiciones de pago y entrega:</p>
+          <p>Para confirmar tu pedido debes realizar el <b>pago previo obligatorio</b>. Una vez enviado y pagado, el pedido <b>no se puede cancelar y es sin reembolso</b>.</p>
+        </div>
+
+        <label class="flex items-start gap-2 text-xs text-neutral-300">
+          <input id="checkAcepto" type="checkbox" required class="mt-0.5 accent-red-600" />
+          <span>Acepto que el pedido requiere pago para confirmarse, no tiene cancelación ni reembolso.</span>
+        </label>
+
+        <button type="submit" class="w-full bg-red-600 hover:bg-red-500 text-white font-extrabold py-3 rounded-xl text-sm shadow-lg shadow-red-600/30 transition">
+          Confirmar y Pagar Pedido
         </button>
       </form>
     </div>
   </div>
 
-  <div id="modalAdmin" class="hidden fixed inset-0 bg-black/60 z-40 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-5 relative">
-      <button onclick="cerrarModal('modalAdmin')" class="absolute top-3 right-3 text-slate-400 hover:text-slate-700 text-2xl leading-none">&times;</button>
-      <h2 class="text-xl font-bold mb-4">Agregar Producto</h2>
+  <!-- Modal Admin -->
+  <div id="modalAdmin" class="hidden fixed inset-0 bg-black/80 z-40 flex items-center justify-center p-4">
+    <div class="bg-neutral-950 border-2 border-red-600 rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-5 relative">
+      <button onclick="cerrarModal('modalAdmin')" class="absolute top-3 right-3 text-neutral-400 hover:text-white text-2xl leading-none">&times;</button>
+      <h2 class="font-titulo text-lg mb-4">Agregar <span class="text-red-500">Producto</span></h2>
       <form id="formProducto" class="space-y-3">
-        <input id="prodNombre" required placeholder="Nombre del producto" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
-        <select id="prodCategoria" class="w-full rounded-xl border border-slate-300 px-3 py-2">
+        <input id="prodNombre" required placeholder="Nombre del producto" class="w-full rounded-xl bg-neutral-900 border border-neutral-700 px-3 py-2.5 text-white text-sm" />
+        <select id="prodCategoria" class="w-full rounded-xl bg-neutral-900 border border-neutral-700 px-3 py-2.5 text-white text-sm">
           <option value="Alimentos">Alimentos</option>
+          <option value="Bebidas">Bebidas</option>
           <option value="Oficios">Oficios</option>
           <option value="Aseo">Aseo</option>
           <option value="Otros">Otros</option>
         </select>
-        <input id="prodPrecio" required type="number" min="1" placeholder="Precio exacto (CLP)" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
-        <textarea id="prodDescripcion" rows="2" placeholder="Descripción del producto" class="w-full rounded-xl border border-slate-300 px-3 py-2"></textarea>
-        <input id="prodFoto" type="url" placeholder="Link de foto (https://...)" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
-        <input id="prodVideo" type="url" placeholder="Link de video YouTube o MP4 (opcional)" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
-        <button type="submit" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-2.5 rounded-xl">
+        <input id="prodPrecio" required type="number" min="1" placeholder="Precio exacto (CLP)" class="w-full rounded-xl bg-neutral-900 border border-neutral-700 px-3 py-2.5 text-white text-sm" />
+        <textarea id="prodDescripcion" rows="2" placeholder="Descripción del producto" class="w-full rounded-xl bg-neutral-900 border border-neutral-700 px-3 py-2.5 text-white text-sm"></textarea>
+        <input id="prodFoto" type="url" placeholder="Link de foto (https://...)" class="w-full rounded-xl bg-neutral-900 border border-neutral-700 px-3 py-2.5 text-white text-sm" />
+        <input id="prodVideo" type="url" placeholder="Link de video YouTube o MP4 (opcional)" class="w-full rounded-xl bg-neutral-900 border border-neutral-700 px-3 py-2.5 text-white text-sm" />
+        <button type="submit" class="w-full bg-red-600 hover:bg-red-500 text-white font-bold py-2.5 rounded-xl text-sm">
           Guardar Producto
         </button>
       </form>
@@ -106,16 +239,78 @@
     const SUPABASE_KEY = 'sb_publishable_PRjOtwSw3yaL8t6xoNQR5Q_MONn6Y1A';
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    // Coordenadas exactas de Almacén Papachulo (Colina)
     const ALMACEN_LAT = -33.191010;
     const ALMACEN_LNG = -70.671602;
 
     let productos = [];
     let resenas = [];
     let carrito = [];
+    let usuarioActual = JSON.parse(localStorage.getItem('papachulo_user') || 'null');
     let clienteCoords = { lat: null, lng: null, distancia: null, tiempo: null };
 
     const formatoCLP = (n) => '$' + Number(n || 0).toLocaleString('es-CL');
+
+    function actualizarUsuarioUI() {
+      const nom = document.getElementById('usuarioNombre');
+      const btnAuth = document.getElementById('btnAbrirAuth');
+      const btnOut = document.getElementById('btnCerrarSesion');
+      if (usuarioActual) {
+        nom.textContent = usuarioActual.nombre + ' (' + usuarioActual.telefono + ')';
+        btnAuth.classList.add('hidden');
+        btnOut.classList.remove('hidden');
+        document.getElementById('cliNombre').value = usuarioActual.nombre;
+        document.getElementById('cliTelefono').value = usuarioActual.telefono;
+      } else {
+        nom.textContent = 'Invitado';
+        btnAuth.classList.remove('hidden');
+        btnOut.classList.add('hidden');
+      }
+    }
+
+    function cambiarTabAuth(tab) {
+      const isLogin = tab === 'login';
+      document.getElementById('formLogin').classList.toggle('hidden', !isLogin);
+      document.getElementById('formRegistro').classList.toggle('hidden', isLogin);
+      document.getElementById('tabLogin').className = isLogin
+        ? 'flex-1 py-2 rounded-lg text-sm font-bold bg-red-600 text-white'
+        : 'flex-1 py-2 rounded-lg text-sm font-bold text-neutral-400';
+      document.getElementById('tabRegistro').className = !isLogin
+        ? 'flex-1 py-2 rounded-lg text-sm font-bold bg-red-600 text-white'
+        : 'flex-1 py-2 rounded-lg text-sm font-bold text-neutral-400';
+    }
+
+    document.getElementById('formRegistro').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const nombre = document.getElementById('regNombre').value.trim();
+      const telefono = document.getElementById('regTel').value.trim();
+      const password = document.getElementById('regPass').value;
+      const { data, error } = await sb.from('clientes').insert({ nombre, telefono, password }).select().single();
+      if (error) return alert('No se pudo crear la cuenta (quizá el teléfono ya existe): ' + error.message);
+      usuarioActual = { id: data.id, nombre: data.nombre, telefono: data.telefono };
+      localStorage.setItem('papachulo_user', JSON.stringify(usuarioActual));
+      actualizarUsuarioUI();
+      cerrarModal('modalAuth');
+      alert('¡Cuenta creada y guardada!');
+    });
+
+    document.getElementById('formLogin').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const telefono = document.getElementById('loginTel').value.trim();
+      const password = document.getElementById('loginPass').value;
+      const { data, error } = await sb.from('clientes').select('*').eq('telefono', telefono).eq('password', password).single();
+      if (error || !data) return alert('Teléfono o contraseña incorrectos.');
+      usuarioActual = { id: data.id, nombre: data.nombre, telefono: data.telefono };
+      localStorage.setItem('papachulo_user', JSON.stringify(usuarioActual));
+      actualizarUsuarioUI();
+      cerrarModal('modalAuth');
+    });
+
+    function cerrarSesion() {
+      usuarioActual = null;
+      localStorage.removeItem('papachulo_user');
+      actualizarUsuarioUI();
+      cerrarModal('drawerMenu');
+    }
 
     function calcularDistanciaKm(lat1, lon1, lat2, lon2) {
       const R = 6371;
@@ -166,201 +361,6 @@
       }
       empty.classList.add('hidden');
 
-      grid.innerHTML = filtrados.map(p => {
+      grid.innerHTML = filtrados.map((p, idx) => {
         const { avg, count } = promedioEstrellas(p.id);
-        return `
-          <article class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
-            <div class="h-44 bg-slate-200 flex items-center justify-center overflow-hidden cursor-pointer" onclick="verDetalle(${p.id})">
-              ${p.foto_url ? `<img src="${p.foto_url}" alt="${p.nombre}" class="w-full h-full object-cover" />` : `<span class="text-slate-400 text-sm">Sin foto</span>`}
-            </div>
-            <div class="p-4 flex-1 flex flex-col">
-              <span class="text-xs font-semibold text-emerald-700 uppercase">${p.categoria || 'General'}</span>
-              <h3 class="font-bold text-lg leading-snug cursor-pointer hover:text-emerald-700" onclick="verDetalle(${p.id})">${p.nombre}</h3>
-              <p class="text-sm text-slate-600 line-clamp-2 mt-1">${p.descripcion || ''}</p>
-              <div class="text-xs text-amber-500 font-semibold mt-2">${count ? `★ ${avg} (${count})` : 'Sin calificaciones'}</div>
-              <div class="mt-auto pt-3 flex items-center justify-between">
-                <span class="text-xl font-extrabold text-slate-900">${formatoCLP(p.precio)}</span>
-                <button onclick="agregarCarrito(${p.id})" class="bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold px-3 py-1.5 rounded-lg">
-                  Agregar
-                </button>
-              </div>
-            </div>
-          </article>
-        `;
-      }).join('');
-    }
-
-    function embedVideo(url) {
-      if (!url) return '';
-      if (url.includes('youtube.com/watch?v=')) {
-        const id = url.split('v=')[1].split('&')[0];
-        return `<iframe class="w-full h-48 rounded-xl mt-3" src="https://www.youtube.com/embed/${id}" allowfullscreen></iframe>`;
-      }
-      if (url.includes('youtu.be/')) {
-        const id = url.split('youtu.be/')[1].split('?')[0];
-        return `<iframe class="w-full h-48 rounded-xl mt-3" src="https://www.youtube.com/embed/${id}" allowfullscreen></iframe>`;
-      }
-      return `<video controls class="w-full rounded-xl mt-3" src="${url}"></video>`;
-    }
-
-    function verDetalle(id) {
-      const p = productos.find(x => x.id === id);
-      const lista = resenas.filter(r => r.producto_id === id);
-      const { avg, count } = promedioEstrellas(id);
-
-      document.getElementById('detalleContenido').innerHTML = `
-        ${p.foto_url ? `<img src="${p.foto_url}" class="w-full h-52 object-cover rounded-xl mb-3" />` : ''}
-        <span class="text-xs font-semibold text-emerald-700 uppercase">${p.categoria || 'General'}</span>
-        <h2 class="text-2xl font-bold">${p.nombre}</h2>
-        <p class="text-xl font-extrabold text-emerald-800 my-1">${formatoCLP(p.precio)}</p>
-        <p class="text-slate-600 text-sm">${p.descripcion || ''}</p>
-        ${embedVideo(p.video_url)}
-
-        <button onclick="agregarCarrito(${p.id}); cerrarModal('modalDetalle');" class="w-full mt-4 bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-2.5 rounded-xl">
-          Agregar al carrito
-        </button>
-
-        <hr class="my-5" />
-        <h3 class="font-bold mb-2">Calificaciones ${count ? `(★ ${avg} - ${count})` : ''}</h3>
-        <form onsubmit="enviarResena(event, ${p.id})" class="space-y-2 mb-4">
-          <select id="revEstrellas" class="w-full rounded-lg border px-3 py-2 text-sm">
-            <option value="5">★★★★★ (5)</option>
-            <option value="4">★★★★ (4)</option>
-            <option value="3">★★★ (3)</option>
-            <option value="2">★★ (2)</option>
-            <option value="1">★ (1)</option>
-          </select>
-          <textarea id="revComentario" rows="2" placeholder="Escribe un comentario (opcional)" class="w-full rounded-lg border px-3 py-2 text-sm"></textarea>
-          <button type="submit" class="bg-amber-400 hover:bg-amber-300 text-slate-900 font-semibold px-4 py-1.5 rounded-lg text-sm">
-            Enviar calificación
-          </button>
-        </form>
-
-        <div class="space-y-2">
-          ${lista.map(r => `
-            <div class="bg-slate-50 border rounded-lg p-2.5 text-sm">
-              <div class="text-amber-500 font-bold">${'★'.repeat(r.estrellas)}${'☆'.repeat(5 - r.estrellas)}</div>
-              ${r.comentario ? `<p class="text-slate-700 mt-0.5">${r.comentario}</p>` : ''}
-            </div>
-          `).join('') || '<p class="text-xs text-slate-400">Sé el primero en calificar este producto.</p>'}
-        </div>
-      `;
-      abrirModal('modalDetalle');
-    }
-
-    async function enviarResena(e, prodId) {
-      e.preventDefault();
-      const estrellas = Number(document.getElementById('revEstrellas').value);
-      const comentario = document.getElementById('revComentario').value.trim();
-      const { error } = await sb.from('resenas').insert({ producto_id: prodId, estrellas, comentario: comentario || null });
-      if (error) return alert('Error al guardar reseña: ' + error.message);
-      await cargarDatos();
-      verDetalle(prodId);
-    }
-
-    function agregarCarrito(id) {
-      const p = productos.find(x => x.id === id);
-      const existe = carrito.find(x => x.id === id);
-      if (existe) existe.cantidad++;
-      else carrito.push({ id: p.id, nombre: p.nombre, precio: p.precio, cantidad: 1 });
-      actualizarCarritoUI();
-    }
-
-    function quitarCarrito(id) {
-      carrito = carrito.filter(x => x.id !== id);
-      actualizarCarritoUI();
-    }
-
-    function actualizarCarritoUI() {
-      const totalItems = carrito.reduce((a, b) => a + b.cantidad, 0);
-      const totalPrecio = carrito.reduce((a, b) => a + b.precio * b.cantidad, 0);
-      document.getElementById('cartCount').textContent = totalItems;
-      document.getElementById('carritoTotal').textContent = formatoCLP(totalPrecio);
-
-      document.getElementById('carritoItems').innerHTML = carrito.length
-        ? carrito.map(i => `
-            <div class="flex items-center justify-between bg-slate-50 border rounded-lg p-2.5 text-sm">
-              <div><b>${i.nombre}</b> x${i.cantidad}</div>
-              <div class="flex items-center gap-2">
-                <span>${formatoCLP(i.precio * i.cantidad)}</span>
-                <button onclick="quitarCarrito(${i.id})" class="text-red-500 font-bold">&times;</button>
-              </div>
-            </div>
-          `).join('')
-        : '<p class="text-sm text-slate-400">Tu carrito está vacío.</p>';
-    }
-
-    document.getElementById('btnUbicacion').addEventListener('click', () => {
-      const info = document.getElementById('ubicacionInfo');
-      if (!navigator.geolocation) {
-        info.textContent = 'Tu navegador no soporta GPS.';
-        return;
-      }
-      info.textContent = 'Obteniendo ubicación...';
-      navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          const lat = pos.coords.latitude;
-          const lng = pos.coords.longitude;
-          const km = Number(calcularDistanciaKm(ALMACEN_LAT, ALMACEN_LNG, lat, lng).toFixed(2));
-          const tiempo = obtenerTiempoEntrega(km);
-          clienteCoords = { lat, lng, distancia: km, tiempo };
-          info.innerHTML = `Distancia: <b>${km} km</b> &bull; Entrega estimada: <b>${tiempo}</b>`;
-        },
-        () => {
-          info.textContent = 'No se pudo obtener la ubicación. Permite el acceso al GPS.';
-        }
-      );
-    });
-
-    document.getElementById('formPedido').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      if (!carrito.length) return alert('Agrega al menos un producto al carrito.');
-      const total = carrito.reduce((a, b) => a + b.precio * b.cantidad, 0);
-      const { error } = await sb.from('pedidos').insert({
-        cliente_nombre: document.getElementById('cliNombre').value.trim(),
-        telefono: document.getElementById('cliTelefono').value.trim(),
-        direccion_texto: document.getElementById('cliDireccion').value.trim(),
-        latitud: clienteCoords.lat,
-        longitud: clienteCoords.lng,
-        distancia_km: clienteCoords.distancia,
-        tiempo_estimado_min: clienteCoords.tiempo,
-        productos_json: carrito,
-        total
-      });
-      if (error) return alert('Error al enviar pedido: ' + error.message);
-      alert('¡Pedido recibido!' + (clienteCoords.tiempo ? ' Tiempo estimado: ' + clienteCoords.tiempo : ''));
-      carrito = [];
-      actualizarCarritoUI();
-      e.target.reset();
-      cerrarModal('modalCarrito');
-    });
-
-    document.getElementById('formProducto').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const { error } = await sb.from('productos').insert({
-        nombre: document.getElementById('prodNombre').value.trim(),
-        categoria: document.getElementById('prodCategoria').value,
-        precio: Number(document.getElementById('prodPrecio').value),
-        descripcion: document.getElementById('prodDescripcion').value.trim() || null,
-        foto_url: document.getElementById('prodFoto').value.trim() || null,
-        video_url: document.getElementById('prodVideo').value.trim() || null,
-        activo: true
-      });
-      if (error) return alert('Error al guardar producto: ' + error.message);
-      e.target.reset();
-      cerrarModal('modalAdmin');
-      await cargarDatos();
-    });
-
-    function abrirModal(id) { document.getElementById(id).classList.remove('hidden'); }
-    function cerrarModal(id) { document.getElementById(id).classList.add('hidden'); }
-
-    document.getElementById('btnCarrito').addEventListener('click', () => abrirModal('modalCarrito'));
-    document.getElementById('btnAdmin').addEventListener('click', () => abrirModal('modalAdmin'));
-    document.getElementById('searchInput').addEventListener('input', renderProductos);
-    document.getElementById('categoryFilter').addEventListener('change', renderProductos);
-
-    cargarDatos();
-  </script>
-</body>
-</html>
+    
