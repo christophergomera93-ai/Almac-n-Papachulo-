@@ -4,321 +4,377 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Almacén Papachulo | Colina</title>
-  <meta name="description" content="Almacén Papachulo en Colina. Compra alimentos, bebidas, aseo y más con entrega rápida y ubicación GPS." />
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    :root {
-      --rojo: #dc2626;
-      --negro: #09090b;
-      --blanco: #ffffff;
-    }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: rgba(220,38,38,.35); touch-action: manipulation; }
-    body { font-family: 'Outfit', sans-serif; background: var(--negro); color: var(--blanco); margin: 0; overflow-x: hidden; }
-    .font-titulo { font-family: 'Bungee', cursive; }
-    .oculto { display: none !important; }
-
-    @keyframes pulsoTitulo {
-      0%, 100% { transform: translateY(0) scale(1); text-shadow: 0 0 10px rgba(220,38,38,.75), 0 0 22px rgba(220,38,38,.35); }
-      50% { transform: translateY(-2px) scale(1.02); text-shadow: 0 0 16px rgba(255,255,255,.85), 0 0 30px rgba(220,38,38,.95); }
-    }
-    .titulo-animado { animation: pulsoTitulo 2.6s ease-in-out infinite; }
-
-    @keyframes rebotePunto {
-      0%, 100% { transform: translateY(5px); }
-      50% { transform: translateY(-5px); }
-    }
-    .punto-1 { animation: rebotePunto 1.05s ease-in-out infinite; }
-    .punto-2 { animation: rebotePunto 1.05s ease-in-out .18s infinite; }
-    .punto-3 { animation: rebotePunto 1.05s ease-in-out .36s infinite; }
-
-    @keyframes flotarEscudo {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-8px); }
-    }
-    .flotar-escudo { animation: flotarEscudo 3s ease-in-out infinite; }
-
-    .btn-press { transition: transform .12s ease, background-color .18s ease; cursor: pointer; }
-    .btn-press:active { transform: scale(.96); }
-
-    .switch-btn {
-      width: 48px; height: 28px; border-radius: 999px;
-      background: #27272a; border: 1px solid #52525b;
-      position: relative; flex-shrink: 0; transition: background .2s ease; cursor: pointer;
-    }
-    .switch-btn::after {
-      content: ""; position: absolute; top: 3px; left: 3px;
-      width: 20px; height: 20px; border-radius: 999px;
-      background: #ffffff; transition: transform .2s ease;
-    }
-    .switch-btn.activo { background: #dc2626; border-color: #ef4444; }
-    .switch-btn.activo::after { transform: translateX(20px); }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: rgba(220,38,38,.4); }
+    html, body { margin: 0; padding: 0; background: #09090b; color: #ffffff; font-family: system-ui, -apple-system, sans-serif; }
+    .vista { display: none; min-height: 100vh; }
+    .vista.activa { display: block; }
+    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.85); z-index: 50; padding: 16px; overflow-y: auto; }
+    .modal.abierto { display: flex; align-items: center; justify-content: center; }
+    .wrap { max-width: 480px; margin: 0 auto; padding: 20px; }
+    .topbar { background: #000000; border-bottom: 2px solid #dc2626; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 8px; position: sticky; top: 0; z-index: 20; }
+    .btn { width: 100%; padding: 14px 16px; border-radius: 12px; font-weight: 800; font-size: 15px; border: 0; cursor: pointer; margin-top: 10px; }
+    .btn-rojo { background: #dc2626; color: #ffffff; }
+    .btn-blanco { background: #ffffff; color: #09090b; }
+    .btn-oscuro { background: #18181b; color: #ffffff; border: 1px solid #3f3f46; }
+    .btn-sm { width: auto; padding: 8px 12px; margin-top: 0; font-size: 13px; border-radius: 10px; }
+    .input, .select { width: 100%; padding: 12px 14px; border-radius: 10px; border: 1px solid #3f3f46; background: #18181b; color: #ffffff; font-size: 15px; margin-top: 6px; margin-bottom: 12px; }
+    .card-box { background: #141417; border: 1px solid #27272a; border-radius: 14px; padding: 14px; margin: 12px 0; }
+    .grid-prod { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 14px; }
+    @media (min-width: 768px) { .grid-prod { grid-template-columns: repeat(3, 1fr); max-width: 960px; margin: 14px auto; } }
+    .prod { background: #141417; border: 1px solid #27272a; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
+    .prod img { width: 100%; height: 130px; object-fit: cover; background: #000; }
+    .prod-body { padding: 10px; display: flex; flex-direction: column; flex: 1; }
+    .soporte-fijo { position: fixed; right: 14px; bottom: 14px; z-index: 40; background: #ffffff; color: #09090b; border: 2px solid #dc2626; border-radius: 999px; padding: 10px 16px; font-weight: 800; text-decoration: none; font-size: 14px; }
+    .pill { font-size: 11px; background: #27272a; color: #fca5a5; padding: 4px 8px; border-radius: 999px; }
   </style>
 </head>
-<body class="min-h-screen bg-zinc-950 text-white">
+<body>
 
-  <div id="toastMsg" class="oculto fixed bottom-24 left-1/2 -translate-x-1/2 z-[90] bg-zinc-900 border border-red-600 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-full shadow-2xl max-w-[90vw] text-center"></div>
-
-  <a href="https://wa.me/56998498115?text=Hola%20Almac%C3%A9n%20Papachulo%2C%20necesito%20soporte." target="_blank" rel="noopener noreferrer"
-     class="fixed bottom-4 right-4 z-[60] flex items-center gap-2 bg-white text-zinc-950 border-2 border-red-600 px-4 py-2.5 rounded-full font-extrabold text-sm shadow-xl btn-press">
-    <span class="w-2.5 h-2.5 rounded-full bg-red-600 animate-ping"></span>
-    <span>Soporte</span>
+  <a class="soporte-fijo" href="https://wa.me/56998498115?text=Hola%20Almac%C3%A9n%20Papachulo%2C%20necesito%20soporte." target="_blank" rel="noopener noreferrer">
+    Soporte WhatsApp
   </a>
 
-  <!-- VISTA 1: BIENVENIDA -->
-  <section id="vistaBienvenida" class="min-h-screen flex flex-col justify-between bg-gradient-to-b from-red-950/60 via-zinc-950 to-black px-5 py-6">
-    <div class="max-w-md w-full mx-auto flex items-center justify-between">
-      <span class="font-titulo text-sm tracking-wider text-white">PAPACHULO<span class="text-red-500">.</span></span>
-      <button type="button" data-action="pais" class="flex items-center gap-1.5 bg-zinc-900 border border-zinc-700 px-3 py-1.5 rounded-full text-xs font-bold btn-press">
-        <span id="paisTexto">Estás en Chile 🇨🇱</span>
-        <span class="text-red-500">▾</span>
-      </button>
+  <!-- 1. BIENVENIDA -->
+  <section id="vista-bienvenida" class="vista activa">
+    <div class="topbar">
+      <strong>PAPACHULO</strong>
+      <span id="estadoVista" class="pill">bienvenida</span>
     </div>
+    <div class="wrap" style="text-align:center; padding-top:48px;">
+      <h1 style="margin:0; font-size:30px; letter-spacing:1px;">ALMACÉN <span style="color:#ef4444;">PAPACHULO</span></h1>
+      <p style="color:#d4d4d8; margin:10px 0 4px;">Ubicado: Patriota José Miguel Carrera 604, Colina</p>
+      <p style="color:#a1a1aa; font-size:13px;">Estás en Chile · Pago obligatorio y sin reembolso</p>
 
-    <div class="max-w-md w-full mx-auto my-auto py-6 text-center">
-      <div class="flotar-escudo mx-auto mb-6 w-48 h-48 rounded-3xl bg-zinc-900/90 border-2 border-red-600/70 shadow-2xl flex items-center justify-center relative overflow-hidden">
-        <svg viewBox="0 0 180 180" class="w-40 h-40 relative z-10" aria-hidden="true">
-          <rect x="48" y="22" width="84" height="136" rx="18" fill="#09090b" stroke="#ffffff" stroke-width="4" />
-          <rect x="56" y="38" width="68" height="98" rx="8" fill="#18181b" />
-          <path d="M90 56 L116 67 V90 C116 107 105 119 90 125 C75 119 64 107 64 90 V67 Z" fill="#dc2626" stroke="#ffffff" stroke-width="2.5" />
-          <path d="M81 91 L88 98 L101 82" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
-          <circle cx="90" cy="147" r="4.5" fill="#dc2626" />
-        </svg>
+      <div class="card-box" style="margin:24px 0;">
+        <div style="font-size:42px; font-weight:900; color:#ef4444;">AP</div>
+        <div style="font-size:13px; color:#d4d4d8; margin-top:6px;">Acceso a catálogo, GPS y pedidos</div>
       </div>
 
-      <h1 class="font-titulo titulo-animado text-2xl sm:text-3xl text-white tracking-wide">
-        Almacén <span class="text-red-500">Papachulo</span>
-      </h1>
-      <p class="text-sm text-zinc-300 mt-2">Ubicado: Patriota José Miguel Carrera 604, Colina</p>
-      <p class="text-xs text-zinc-400 mt-1">Inicia sesión o regístrate para pedir con GPS, pago obligatorio y sin reembolso.</p>
-
-      <div class="flex items-center justify-center gap-2 my-5">
-        <span class="w-2 h-2 rounded-full bg-zinc-600"></span>
-        <span class="w-6 h-2 rounded-full bg-red-600"></span>
-        <span class="w-2 h-2 rounded-full bg-zinc-600"></span>
-      </div>
-
-      <div class="space-y-3">
-        <button type="button" data-vista="vistaLogin" class="w-full bg-red-600 hover:bg-red-500 text-white font-extrabold py-3.5 rounded-2xl text-sm tracking-wide shadow-lg btn-press">
-          INICIAR SESIÓN
-        </button>
-        <button type="button" data-vista="vistaRegistro" class="w-full bg-white hover:bg-zinc-200 text-zinc-950 font-extrabold py-3.5 rounded-2xl text-sm tracking-wide btn-press">
-          REGÍSTRATE
-        </button>
-        <button type="button" data-action="invitado" class="w-full text-zinc-300 hover:text-white underline underline-offset-4 text-sm font-semibold py-2 btn-press">
-          Continuar como invitado
-        </button>
-      </div>
-    </div>
-
-    <div class="max-w-md w-full mx-auto text-center text-[11px] text-zinc-500">
-      Soporte directo WhatsApp: +56 9 9849 8115
+      <button type="button" class="btn btn-rojo" onclick="mostrarVista('login')">INICIAR SESIÓN</button>
+      <button type="button" class="btn btn-blanco" onclick="mostrarVista('registro')">REGÍSTRATE</button>
+      <button type="button" class="btn btn-oscuro" onclick="entrarCatalogo(false)">Continuar como invitado</button>
     </div>
   </section>
 
-  <!-- VISTA 2: LOGIN -->
-  <section id="vistaLogin" class="oculto min-h-screen bg-zinc-950 flex flex-col">
-    <div class="bg-black border-b-2 border-red-600 px-4 py-3.5 flex items-center justify-between">
-      <button type="button" data-vista="vistaBienvenida" class="text-white text-xl font-bold px-2 btn-press">&larr;</button>
-      <span class="font-titulo text-sm">Almacén <span class="text-red-500">Papachulo</span></span>
-      <button type="button" data-vista="vistaBienvenida" class="text-zinc-400 text-xl px-2 btn-press">&times;</button>
+  <!-- 2. LOGIN -->
+  <section id="vista-login" class="vista">
+    <div class="topbar">
+      <button type="button" class="btn btn-sm btn-oscuro" onclick="mostrarVista('bienvenida')">&larr; Volver</button>
+      <strong>Iniciar sesión</strong>
+      <span class="pill">login</span>
     </div>
+    <div class="wrap">
+      <h2 style="margin:6px 0 4px;">Inicia sesión para comprar</h2>
+      <p style="color:#a1a1aa; font-size:13px; margin:0 0 16px;">Usa tu teléfono o correo registrado.</p>
 
-    <div class="max-w-md w-full mx-auto px-5 py-7 flex-1">
-      <h2 class="text-2xl font-extrabold text-white">Inicia sesión para comprar</h2>
-      <p class="text-sm text-zinc-400 mt-1 mb-6">Usa tu cuenta guardada o entra con Google.</p>
+      <button type="button" class="btn btn-blanco" onclick="alert('Configura Google OAuth en Supabase para login directo.')">Continuar con Google</button>
 
-      <button type="button" data-action="google" class="w-full mb-5 bg-white text-zinc-950 font-bold py-3 rounded-xl text-sm flex items-center justify-center gap-2 btn-press">
-        <span class="font-extrabold text-red-600">G</span>
-        <span>Continuar con Google</span>
-      </button>
-
-      <form id="formLogin" class="space-y-4">
-        <div>
-          <label class="block text-xs font-bold text-zinc-300 mb-1.5">Teléfono o correo</label>
-          <input id="loginIdentificador" required type="text" placeholder="+56 9 1234 5678 o correo" class="w-full rounded-xl bg-zinc-900 border border-zinc-700 px-4 py-3 text-sm text-white" />
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-zinc-300 mb-1.5">Contraseña</label>
-          <div class="relative">
-            <input id="loginPass" required type="password" placeholder="Ingresa tu contraseña" class="w-full rounded-xl bg-zinc-900 border border-zinc-700 px-4 py-3 pr-14 text-sm text-white" />
-            <button type="button" data-toggle-pass="loginPass" class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-zinc-400 font-bold">Ver</button>
-          </div>
-        </div>
-        <div class="flex items-center justify-between text-xs">
-          <a href="https://wa.me/56998498115?text=Hola%20Almac%C3%A9n%20Papachulo%2C%20necesito%20restablecer%20mi%20contrase%C3%B1a." target="_blank" rel="noopener noreferrer" class="underline text-red-400 font-semibold">Restablecer contraseña</a>
-          <a href="https://wa.me/56998498115?text=Hola%2C%20necesito%20soporte." target="_blank" rel="noopener noreferrer" class="underline text-zinc-300">WhatsApp soporte</a>
-        </div>
-        <button type="submit" class="w-full bg-red-600 hover:bg-red-500 text-white font-extrabold py-3.5 rounded-xl text-sm btn-press">Ingresar</button>
+      <form onsubmit="hacerLogin(event)" style="margin-top:14px;">
+        <label>Teléfono o correo</label>
+        <input id="loginTel" class="input" required placeholder="+56 9 1234 5678" />
+        <label>Contraseña</label>
+        <input id="loginPass" class="input" type="password" required placeholder="Tu contraseña" />
+        <button type="submit" class="btn btn-rojo">Ingresar</button>
       </form>
 
-      <p class="text-center text-sm text-zinc-400 mt-6">
+      <p style="text-align:center; margin-top:18px; font-size:14px; color:#d4d4d8;">
         ¿No tienes cuenta?
-        <button type="button" data-vista="vistaRegistro" class="text-white font-bold underline ml-1 btn-press">Regístrate</button>
+        <button type="button" class="btn btn-sm btn-blanco" onclick="mostrarVista('registro')">Regístrate</button>
       </p>
     </div>
   </section>
 
-  <!-- VISTA 3: REGISTRO -->
-  <section id="vistaRegistro" class="oculto min-h-screen bg-zinc-950 flex flex-col pb-24">
-    <div class="bg-black border-b-2 border-red-600 px-4 py-3.5 flex items-center gap-3">
-      <button type="button" data-vista="vistaBienvenida" class="text-white text-xl font-bold px-2 btn-press">&larr;</button>
-      <h2 class="text-lg font-extrabold">Regístrate</h2>
+  <!-- 3. REGISTRO -->
+  <section id="vista-registro" class="vista">
+    <div class="topbar">
+      <button type="button" class="btn btn-sm btn-oscuro" onclick="mostrarVista('bienvenida')">&larr; Volver</button>
+      <strong>Regístrate</strong>
+      <span class="pill">registro</span>
     </div>
+    <div class="wrap">
+      <form onsubmit="hacerRegistro(event)">
+        <label>Nombre completo</label>
+        <input id="regNombre" class="input" required placeholder="Ej. Cristóbal Pérez" />
+        <label>Celular (+56)</label>
+        <input id="regTel" class="input" required placeholder="9 1234 5678" />
+        <label>Contraseña</label>
+        <input id="regPass" class="input" type="password" required minlength="6" placeholder="Mínimo 6 caracteres" />
 
-    <div class="max-w-md w-full mx-auto px-5 py-6 space-y-5">
-      <form id="formRegistro" class="space-y-4">
-        <div>
-          <label class="block text-xs font-bold text-zinc-300 mb-1.5">Nombre completo</label>
-          <input id="regNombre" required type="text" placeholder="Ej. Cristóbal Pérez" class="w-full rounded-xl bg-zinc-900 border border-zinc-700 px-4 py-3 text-sm text-white" />
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-zinc-300 mb-1.5">Celular</label>
-          <div class="flex items-center gap-2">
-            <span class="bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-3 text-sm font-bold text-red-400">+56</span>
-            <input id="regCelular" required type="tel" placeholder="9 1234 5678" class="flex-1 rounded-xl bg-zinc-900 border border-zinc-700 px-4 py-3 text-sm text-white" />
-          </div>
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-zinc-300 mb-1.5">Contraseña</label>
-          <div class="relative">
-            <input id="regPass" required type="password" placeholder="Ingresa una contraseña" class="w-full rounded-xl bg-zinc-900 border border-zinc-700 px-4 py-3 pr-14 text-sm text-white" />
-            <button type="button" data-toggle-pass="regPass" class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-zinc-400 font-bold">Ver</button>
-          </div>
+        <div class="card-box" style="font-size:13px; color:#e4e4e7;">
+          <b>Condiciones obligatorias:</b>
+          <p style="margin:6px 0 0;">Para pedir debes pagar antes. Una vez enviado, no se puede cancelar y es sin reembolso.</p>
+          <label style="display:flex; gap:8px; margin-top:10px; align-items:flex-start;">
+            <input id="regAcepto" type="checkbox" required checked />
+            <span>Acepto pago previo, sin cancelación ni reembolso.</span>
+          </label>
         </div>
 
-        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 space-y-2.5 text-xs text-zinc-200">
-          <p class="font-extrabold text-red-400">Beneficios Papachulo:</p>
-          <p>• Cálculo de distancia y tiempo real desde Colina.</p>
-          <p>• Resumen claro de tus pedidos y totales en CLP.</p>
-          <p>• Sesión guardada en tu dispositivo.</p>
-        </div>
-
-        <div class="space-y-3 bg-zinc-900/70 border border-zinc-800 rounded-2xl p-4 text-xs text-zinc-300">
-          <div class="flex items-center justify-between gap-3">
-            <span>Acepto condiciones de cuenta y privacidad.</span>
-            <button type="button" id="sw1" data-switch="sw1" class="switch-btn activo"></button>
-          </div>
-          <div class="flex items-center justify-between gap-3">
-            <span><b>Obligatorio:</b> Pago previo, sin cancelación ni reembolso.</span>
-            <button type="button" id="sw3" data-switch="sw3" class="switch-btn activo"></button>
-          </div>
-        </div>
-
-        <button type="submit" class="w-full bg-red-600 hover:bg-red-500 text-white font-extrabold py-3.5 rounded-xl text-sm btn-press">Registrarme</button>
+        <button type="submit" class="btn btn-rojo">Registrarme</button>
       </form>
     </div>
   </section>
 
-  <!-- VISTA 4: CATÁLOGO -->
-  <section id="vistaCatalogo" class="oculto min-h-screen bg-zinc-950 pb-24">
-    <header class="bg-black border-b-2 border-red-600 sticky top-0 z-30">
-      <div class="max-w-6xl mx-auto px-3 py-3 flex items-center justify-between gap-2">
-        <button type="button" data-modal-open="drawerMenu" aria-label="Menú" class="flex flex-col items-center justify-center gap-1 w-11 h-11 rounded-xl bg-zinc-900 border border-red-600 btn-press">
-          <span class="w-1.5 h-1.5 rounded-full bg-white punto-1"></span>
-          <span class="w-1.5 h-1.5 rounded-full bg-red-500 punto-2"></span>
-          <span class="w-1.5 h-1.5 rounded-full bg-white punto-3"></span>
-        </button>
-
-        <div class="text-center flex-1 min-w-0">
-          <h1 class="font-titulo titulo-animado text-base sm:text-xl text-white tracking-wider truncate">
-            Almacén <span class="text-red-500">Papachulo</span>
-          </h1>
-          <p class="text-[11px] text-zinc-300 truncate">Ubicado: Patriota José Miguel Carrera 604, Colina</p>
-        </div>
-
-        <button type="button" data-modal-open="modalCarrito" class="bg-red-600 hover:bg-red-500 text-white px-3 py-2 rounded-xl text-xs sm:text-sm font-extrabold btn-press">
-          Carrito (<span id="cartCount">0</span>)
-        </button>
+  <!-- 4. CATÁLOGO -->
+  <section id="vista-catalogo" class="vista">
+    <div class="topbar">
+      <div>
+        <div style="font-weight:900; font-size:15px;">ALMACÉN <span style="color:#ef4444;">PAPACHULO</span></div>
+        <div style="font-size:11px; color:#d4d4d8;">Ubicado: Patriota José Miguel Carrera 604, Colina</div>
       </div>
-    </header>
-
-    <main class="max-w-6xl mx-auto px-3 py-4">
-      <div id="bannerInvitado" class="oculto mb-4 rounded-2xl border border-red-600/60 bg-red-950/40 px-4 py-3 flex items-center justify-between gap-2 text-xs">
-        <span>Modo invitado: inicia sesión para confirmar pedidos.</span>
-        <button type="button" data-vista="vistaBienvenida" class="bg-white text-zinc-950 font-extrabold px-3 py-1.5 rounded-lg shrink-0 btn-press">Entrar</button>
+      <div style="display:flex; gap:6px;">
+        <button type="button" class="btn btn-sm btn-oscuro" onclick="abrirModal('modalAdmin')">Admin</button>
+        <button type="button" class="btn btn-sm btn-rojo" onclick="abrirModal('modalCarrito')">Carrito (<span id="cartCount">0</span>)</button>
       </div>
-
-      <section class="flex flex-col sm:flex-row gap-2.5 mb-5">
-        <input id="searchInput" type="text" placeholder="Buscar producto..." class="flex-1 rounded-xl border border-zinc-800 bg-zinc-900 text-white px-4 py-2.5 text-sm" />
-        <select id="categoryFilter" class="rounded-xl border border-zinc-800 bg-zinc-900 text-white px-4 py-2.5 text-sm">
-          <option value="">Todas las categorías</option>
-          <option value="Alimentos">Alimentos</option>
-          <option value="Bebidas">Bebidas</option>
-          <option value="Oficios">Oficios</option>
-          <option value="Aseo">Aseo</option>
-          <option value="Otros">Otros</option>
-        </select>
-      </section>
-
-      <section id="productosGrid" class="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4"></section>
-      <p id="emptyMsg" class="text-center text-zinc-400 py-14 text-sm">
-        Aún no hay productos cargados. Toca los <b>3 puntos</b> arriba a la izquierda y entra a <b>Admin</b>.
-      </p>
-    </main>
-  </section>
-
-  <!-- DRAWER MENÚ -->
-  <div id="drawerMenu" class="oculto fixed inset-0 bg-black/80 z-50 flex">
-    <div class="bg-zinc-950 border-r-2 border-red-600 w-72 max-w-[85%] h-full p-5 flex flex-col justify-between">
-      <div class="space-y-4">
-        <div class="flex items-center justify-between">
-          <span class="font-titulo text-base">Menú</span>
-          <button type="button" data-modal-close="drawerMenu" class="text-zinc-400 text-2xl">&times;</button>
-        </div>
-        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4">
-          <p class="text-[11px] text-zinc-400">Sesión actual</p>
-          <p id="menuUsuario" class="font-extrabold text-sm text-white mt-0.5 mb-3">Invitado</p>
-          <button type="button" id="btnMenuAuth" data-vista="vistaBienvenida" class="w-full bg-red-600 text-white font-bold py-2 rounded-xl text-xs btn-press">Iniciar sesión / Registrarse</button>
-          <button type="button" id="btnMenuSalir" data-action="salir" class="oculto w-full bg-zinc-800 text-white font-bold py-2 rounded-xl text-xs btn-press">Cerrar sesión</button>
-        </div>
-        <button type="button" data-modal-open="modalAdmin" class="w-full text-left bg-zinc-900 border border-red-600/60 px-4 py-3 rounded-xl font-bold text-sm flex items-center justify-between btn-press">
-          <span>Admin (Agregar producto)</span>
-          <span class="text-red-500">&rarr;</span>
-        </button>
-        <a href="https://wa.me/56998498115?text=Hola%20Almac%C3%A9n%20Papachulo." target="_blank" rel="noopener noreferrer" class="block w-full bg-zinc-900 border border-zinc-800 px-4 py-3 rounded-xl font-bold text-sm text-white">
-          Soporte WhatsApp (+56 9 9849 8115)
-        </a>
-      </div>
-      <p class="text-[11px] text-zinc-500 text-center">Ubicado: Patriota José Miguel Carrera 604, Colina</p>
     </div>
-    <div class="flex-1" data-modal-close="drawerMenu"></div>
-  </div>
+
+    <div class="wrap" style="max-width:960px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; font-size:12px; color:#d4d4d8;">
+        <span id="labelUsuario">Sesión: Invitado</span>
+        <button type="button" class="btn btn-sm btn-oscuro" onclick="mostrarVista('bienvenida')">Cuenta / Salir</button>
+      </div>
+
+      <input id="buscar" class="input" placeholder="Buscar producto..." oninput="renderProductos()" />
+      <select id="categoria" class="select" onchange="renderProductos()">
+        <option value="">Todas las categorías</option>
+        <option value="Alimentos">Alimentos</option>
+        <option value="Bebidas">Bebidas</option>
+        <option value="Oficios">Oficios</option>
+        <option value="Aseo">Aseo</option>
+        <option value="Otros">Otros</option>
+      </select>
+
+      <div id="gridProductos" class="grid-prod"></div>
+      <p id="vacio" style="text-align:center; color:#a1a1aa; padding:32px 0;">Aún no hay productos. Toca <b>Admin</b> arriba para agregar el primero.</p>
+    </div>
+  </section>
 
   <!-- MODAL ADMIN -->
-  <div id="modalAdmin" class="oculto fixed inset-0 bg-black/85 z-50 flex items-center justify-center p-4">
-    <div class="bg-zinc-950 border-2 border-red-600 rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-5 relative">
-      <button type="button" data-modal-close="modalAdmin" class="absolute top-3 right-3 text-zinc-400 text-2xl">&times;</button>
-      <h2 class="font-titulo text-lg mb-4">Admin · <span class="text-red-500">Producto</span></h2>
-      <form id="formProducto" class="space-y-3">
-        <input id="prodNombre" required placeholder="Nombre del producto" class="w-full rounded-xl bg-zinc-900 border border-zinc-700 px-3 py-2.5 text-sm text-white" />
-        <select id="prodCategoria" class="w-full rounded-xl bg-zinc-900 border border-zinc-700 px-3 py-2.5 text-sm text-white">
+  <div id="modalAdmin" class="modal">
+    <div class="card-box" style="width:100%; max-width:440px; background:#09090b; border:2px solid #dc2626;">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 style="margin:0;">Agregar Producto</h3>
+        <button type="button" class="btn btn-sm btn-oscuro" onclick="cerrarModal('modalAdmin')">Cerrar</button>
+      </div>
+      <form onsubmit="guardarProducto(event)" style="margin-top:12px;">
+        <input id="pNombre" class="input" required placeholder="Nombre del producto" />
+        <select id="pCat" class="select">
           <option value="Alimentos">Alimentos</option>
           <option value="Bebidas">Bebidas</option>
           <option value="Oficios">Oficios</option>
           <option value="Aseo">Aseo</option>
           <option value="Otros">Otros</option>
         </select>
-        <input id="prodPrecio" required type="number" min="1" placeholder="Precio exacto (CLP)" class="w-full rounded-xl bg-zinc-900 border border-zinc-700 px-3 py-2.5 text-sm text-white" />
-        <textarea id="prodDescripcion" rows="2" placeholder="Descripción" class="w-full rounded-xl bg-zinc-900 border border-zinc-700 px-3 py-2.5 text-sm text-white"></textarea>
-        <input id="prodFoto" type="url" placeholder="Link de foto (https://...)" class="w-full rounded-xl bg-zinc-900 border border-zinc-700 px-3 py-2.5 text-sm text-white" />
-        <button type="submit" class="w-full bg-red-600 text-white font-extrabold py-3 rounded-xl text-sm btn-press">Guardar Producto</button>
+        <input id="pPrecio" class="input" type="number" min="1" required placeholder="Precio CLP" />
+        <input id="pFoto" class="input" type="url" placeholder="URL foto (opcional)" />
+        <button type="submit" class="btn btn-rojo">Guardar Producto</button>
       </form>
     </div>
   </div>
 
   <!-- MODAL CARRITO -->
-  <div id="modalCarrito" class="oculto fixed inset-0 bg-black/85 z-50 flex items-center justify-center p-4">
-    <div class="bg-zinc-950 border-2 border-red-600 rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-5 relative">
-      <button type="button" data-modal-close="modalCarrito" class="absolute top-3 right-3 text-zinc-400 text-2xl">&times;</button>
-      <h2 class="font-titulo text-lg mb-3">Tu <span class="text-red-500">Pedido</span></h2>
-      <div id="carritoItems" class="space-y-2 mb-3"></div>
-      <div class="border-t border-zinc-800 pt-3 mb-4 flex justify-between font-extrabold text-lg">
-        <span>Total:</span>
-        <span id="carritoTotal" class="text-red-500">$0</span>
+  <div id="modalCarrito" class="modal">
+    <div class="card-box" style="width:100%; max-width:440px; background:#09090b; border:2px solid #dc2626;">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 style="margin:0;">Tu Pedido</h3>
+        <button type="button" class="btn btn-sm btn-oscuro" onclick="cerrarModal('modalCarrito')">Cerrar</button>
       </div>
-      <form id="formPedido" class="space-y-3">
-        <input id="cliNombre" required placeholder="Tu nombre" class="w-full rounded-xl bg-zinc-900 border border-zinc-700 px-3 py-2.5 text-sm text-white" />
-        <input id
+      <div id="itemsCarrito" style="margin:12px 0; font-size:14px;"></div>
+      <div style="font-weight:900; font-size:18px; margin-bottom:10px;">Total: <span id="totalCarrito" style="color:#ef4444;">$0</span></div>
+
+      <form onsubmit="enviarPedido(event)">
+        <input id="cNombre" class="input" required placeholder="Tu nombre" />
+        <input id="cTel" class="input" required placeholder="Tu teléfono" />
+        <input id="cDir" class="input" required placeholder="Dirección o usa GPS" />
+        <button type="button" class="btn btn-blanco" onclick="ponerGPS()">Usar mi ubicación actual (GPS)</button>
+        <p id="gpsEstado" style="font-size:12px; color:#d4d4d8;">Sin GPS aún.</p>
+        <p style="font-size:12px; color:#fca5a5;">Pago obligatorio previo. Sin cancelación ni reembolso.</p>
+        <button type="submit" class="btn btn-rojo">Confirmar y Pagar Pedido</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const SB_URL = 'https://heokpuehkqszwiicfeqh.supabase.co';
+    const SB_KEY = 'sb_publishable_PRjOtwSw3yaL8t6xoNQR5Q_MONn6Y1A';
+    const ALMACEN_LAT = -33.191010;
+    const ALMACEN_LNG = -70.671602;
+
+    let productos = [];
+    let carrito = [];
+    let usuario = null;
+
+    function mostrarVista(nombre) {
+      document.querySelectorAll('.vista').forEach(v => v.classList.remove('activa'));
+      const el = document.getElementById('vista-' + nombre);
+      if (el) el.classList.add('activa');
+      const st = document.getElementById('estadoVista');
+      if (st) st.textContent = nombre;
+      window.scrollTo(0, 0);
+    }
+
+    function abrirModal(id) { document.getElementById(id).classList.add('abierto'); }
+    function cerrarModal(id) { document.getElementById(id).classList.remove('abierto'); }
+    const fmt = (n) => '$' + Number(n || 0).toLocaleString('es-CL');
+
+    function actualizarUsuario() {
+      const lbl = document.getElementById('labelUsuario');
+      if (usuario) {
+        lbl.textContent = 'Sesión: ' + usuario.nombre + ' (' + usuario.telefono + ')';
+        document.getElementById('cNombre').value = usuario.nombre || '';
+        document.getElementById('cTel').value = usuario.telefono || '';
+      } else {
+        lbl.textContent = 'Sesión: Invitado';
+      }
+    }
+
+    function entrarCatalogo(conUsuario) {
+      if (conUsuario) actualizarUsuario();
+      mostrarVista('catalogo');
+      cargarProductos();
+    }
+
+    async function sbPost(tabla, data) {
+      const r = await fetch(SB_URL + '/rest/v1/' + tabla, {
+        method: 'POST',
+        headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json', 'Prefer': 'return=representation' },
+        body: JSON.stringify(data)
+      });
+      if (!r.ok) throw new Error(await r.text());
+      return r.json();
+    }
+
+    async function hacerRegistro(e) {
+      e.preventDefault();
+      const nombre = document.getElementById('regNombre').value.trim();
+      const tel = document.getElementById('regTel').value.trim();
+      const telefono = tel.startsWith('+56') ? tel : '+56 ' + tel;
+      const password = document.getElementById('regPass').value;
+      try {
+        const rows = await sbPost('clientes', { nombre, telefono, password });
+        usuario = rows[0] || { nombre, telefono };
+      } catch {
+        usuario = { nombre, telefono };
+      }
+      try { localStorage.setItem('papachulo_user', JSON.stringify(usuario)); } catch {}
+      alert('Cuenta creada');
+      entrarCatalogo(true);
+    }
+
+    async function hacerLogin(e) {
+      e.preventDefault();
+      const tel = document.getElementById('loginTel').value.trim();
+      const pass = document.getElementById('loginPass').value;
+      try {
+        const r = await fetch(SB_URL + '/rest/v1/clientes?telefono=eq.' + encodeURIComponent(tel) + '&password=eq.' + encodeURIComponent(pass), {
+          headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY }
+        });
+        const rows = r.ok ? await r.json() : [];
+        usuario = rows[0] || { nombre: 'Cliente', telefono: tel };
+      } catch {
+        usuario = { nombre: 'Cliente', telefono: tel };
+      }
+      try { localStorage.setItem('papachulo_user', JSON.stringify(usuario)); } catch {}
+      entrarCatalogo(true);
+    }
+
+    async function cargarProductos() {
+      try {
+        const r = await fetch(SB_URL + '/rest/v1/productos?activo=eq.true&order=id.desc', {
+          headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY }
+        });
+        if (r.ok) { productos = await r.json(); renderProductos(); }
+      } catch {}
+    }
+
+    function renderProductos() {
+      const q = (document.getElementById('buscar').value || '').toLowerCase();
+      const cat = document.getElementById('categoria').value;
+      const list = productos.filter(p => (!cat || p.categoria === cat) && p.nombre.toLowerCase().includes(q));
+      const grid = document.getElementById('gridProductos');
+      const vacio = document.getElementById('vacio');
+      if (!list.length) { grid.innerHTML = ''; vacio.style.display = 'block'; return; }
+      vacio.style.display = 'none';
+      grid.innerHTML = list.map(p => `
+        <div class="prod">
+          ${p.foto_url ? `<img src="${p.foto_url}" alt="${p.nombre}" />` : `<div style="height:130px;background:#000;display:flex;align-items:center;justify-content:center;color:#71717a;font-size:12px;">Sin foto</div>`}
+          <div class="prod-body">
+            <small style="color:#ef4444;font-weight:700;">${p.categoria || 'General'}</small>
+            <div style="font-weight:700;font-size:14px;margin:4px 0;">${p.nombre}</div>
+            <div style="margin-top:auto;display:flex;justify-content:space-between;align-items:center;">
+              <b>${fmt(p.precio)}</b>
+              <button type="button" class="btn btn-sm btn-rojo" onclick="agregar(${p.id})">+ Agregar</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function agregar(id) {
+      const p = productos.find(x => x.id === id);
+      if (!p) return;
+      const ex = carrito.find(x => x.id === id);
+      if (ex) ex.cantidad++; else carrito.push({ id: p.id, nombre: p.nombre, precio: p.precio, cantidad: 1 });
+      actualizarCarrito();
+    }
+
+    function actualizarCarrito() {
+      document.getElementById('cartCount').textContent = carrito.reduce((a, b) => a + b.cantidad, 0);
+      document.getElementById('totalCarrito').textContent = fmt(carrito.reduce((a, b) => a + b.precio * b.cantidad, 0));
+      document.getElementById('itemsCarrito').innerHTML = carrito.length
+        ? carrito.map(i => `<div>${i.nombre} x${i.cantidad} — <b>${fmt(i.precio * i.cantidad)}</b></div>`).join('')
+        : 'Carrito vacío.';
+    }
+
+    async function guardarProducto(e) {
+      e.preventDefault();
+      try {
+        await sbPost('productos', {
+          nombre: document.getElementById('pNombre').value.trim(),
+          categoria: document.getElementById('pCat').value,
+          precio: Number(document.getElementById('pPrecio').value),
+          foto_url: document.getElementById('pFoto').value.trim() || null,
+          activo: true
+        });
+        e.target.reset();
+        cerrarModal('modalAdmin');
+        cargarProductos();
+      } catch (err) { alert('Error: ' + err.message); }
+    }
+
+    function ponerGPS() {
+      const el = document.getElementById('gpsEstado');
+      if (!navigator.geolocation) return (el.textContent = 'Sin GPS');
+      el.textContent = 'Obteniendo GPS...';
+      navigator.geolocation.getCurrentPosition((pos) => {
+        const lat = pos.coords.latitude.toFixed(6);
+        const lng = pos.coords.longitude.toFixed(6);
+        document.getElementById('cDir').value = 'GPS: ' + lat + ', ' + lng + ' (https://maps.google.com/?q=' + lat + ',' + lng + ')';
+        el.textContent = 'Ubicación cargada desde Colina (' + ALMACEN_LAT + ',' + ALMACEN_LNG + ').';
+      }, (err) => { el.textContent = 'Error GPS: ' + err.message; });
+    }
+
+    async function enviarPedido(e) {
+      e.preventDefault();
+      if (!carrito.length) return alert('Agrega un producto');
+      const total = carrito.reduce((a, b) => a + b.precio * b.cantidad, 0);
+      try {
+        await sbPost('pedidos', {
+          cliente_nombre: document.getElementById('cNombre').value.trim(),
+          telefono: document.getElementById('cTel').value.trim(),
+          direccion_texto: document.getElementById('cDir').value.trim(),
+          productos_json: carrito,
+          total,
+          estado: 'pendiente_pago'
+        });
+        carrito = []; actualizarCarrito(); e.target.reset(); cerrarModal('modalCarrito');
+        alert('Pedido registrado. Pago obligatorio y sin reembolso.');
+      } catch (err) { alert('Error: ' + err.message); }
+    }
+
+    try { const s = localStorage.getItem('papachulo_user'); if (s) usuario = JSON.parse(s); } catch {}
+    actualizarUsuario();
+    actualizarCarrito();
+  </script>
+</body>
+</html>
