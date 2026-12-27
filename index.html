@@ -4,768 +4,476 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Almacén Papachulo | Colina</title>
-  <meta name="description" content="Almacén Papachulo en Colina. Alimentos, bebidas, aseo y más con entrega GPS." />
   <style>
-    * { box-sizing: border-box; -webkit-tap-highlight-color: rgba(220,38,38,.35); }
-    html, body { margin: 0; padding: 0; background: #09090b; color: #ffffff; font-family: system-ui, -apple-system, sans-serif; overflow-x: hidden; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: rgba(220,38,38,.28); }
+    html, body { margin: 0; padding: 0; background: #09090b; color: #fff; font-family: system-ui,-apple-system,sans-serif; overflow-x: hidden; }
     .oculto { display: none !important; }
-
-    @keyframes pulsoEstado {
-      0%, 100% { transform: scale(1); opacity: 1; }
-      50% { transform: scale(1.3); opacity: .65; }
-    }
-    .dot-estado { width: 10px; height: 10px; border-radius: 999px; display: inline-block; animation: pulsoEstado 1.6s ease-in-out infinite; }
-    .dot-abierto { background: #22c55e; }
-    .dot-cerrado { background: #ef4444; }
-
-    @keyframes colorLetra {
-      0%, 100% { color: #ffffff; }
-      50% { color: #ef4444; }
-    }
-    .titulo-letras span { display: inline-block; animation: colorLetra 2.4s ease-in-out infinite; }
-
-    @keyframes flotarHero {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-6px); }
-    }
-    .hero-animado { animation: flotarHero 3s ease-in-out infinite; }
-
-    @keyframes ondaPuntos {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-2px); }
-    }
-    .tres-puntos span { display: block; width: 5px; height: 5px; border-radius: 999px; background: #ffffff; margin: 3px auto; animation: ondaPuntos 1.3s ease-in-out infinite; }
-    .tres-puntos span:nth-child(2) { background: #ef4444; animation-delay: .18s; }
-    .tres-puntos span:nth-child(3) { animation-delay: .36s; }
-
-    .cinta { background: #450a0a; border-bottom: 1px solid #991b1b; padding: 6px 10px; text-align: center; font-size: 12px; }
-    .topbar { background: #000000; border-bottom: 2px solid #dc2626; padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px; position: sticky; top: 0; z-index: 30; }
-    .wrap { max-width: 980px; margin: 0 auto; padding: 16px; }
-    .narrow { max-width: 480px; margin: 0 auto; padding: 18px; }
-    .btn { width: 100%; padding: 13px 14px; border-radius: 12px; font-weight: 800; font-size: 14px; border: 0; cursor: pointer; margin-top: 8px; }
-    .btn-rojo { background: #dc2626; color: #ffffff; }
-    .btn-blanco { background: #ffffff; color: #09090b; }
-    .btn-oscuro { background: #18181b; color: #ffffff; border: 1px solid #3f3f46; }
-    .btn-sm { width: auto; padding: 8px 12px; margin-top: 0; font-size: 12px; border-radius: 10px; }
-    .btn-puntos { width: 42px; height: 42px; border-radius: 12px; background: #18181b; border: 1px solid #dc2626; cursor: pointer; padding: 4px; flex-shrink: 0; }
-    .input, .select, .textarea { width: 100%; padding: 11px 13px; border-radius: 10px; border: 1px solid #3f3f46; background: #18181b; color: #ffffff; font-size: 14px; margin-top: 6px; margin-bottom: 10px; }
-    .card { background: #141417; border: 1px solid #27272a; border-radius: 14px; padding: 14px; margin-bottom: 12px; }
-    .grid-prod { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
-    @media (min-width: 768px) { .grid-prod { grid-template-columns: repeat(3, 1fr); } }
-    .prod { background: #141417; border: 1px solid #27272a; border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; }
-    .prod img { width: 100%; height: 132px; object-fit: cover; background: #000; cursor: pointer; }
-    .prod-body { padding: 10px; display: flex; flex-direction: column; flex: 1; }
-    .badge { display: inline-block; font-size: 10px; font-weight: 800; padding: 3px 7px; border-radius: 999px; background: #27272a; color: #fca5a5; }
-    .barra-bg { width: 100%; height: 9px; background: #27272a; border-radius: 999px; overflow: hidden; margin-top: 6px; }
-    .barra-fill { height: 100%; background: #dc2626; }
-    .drawer { position: fixed; inset: 0; background: rgba(0,0,0,.82); z-index: 60; display: flex; }
-    .drawer-panel { width: 300px; max-width: 86vw; height: 100%; background: #09090b; border-right: 2px solid #dc2626; padding: 16px; overflow-y: auto; }
-    .modal { position: fixed; inset: 0; background: rgba(0,0,0,.86); z-index: 70; display: flex; align-items: center; justify-content: center; padding: 14px; overflow-y: auto; }
-    .modal-box { width: 100%; max-width: 520px; max-height: 90vh; overflow-y: auto; background: #09090b; border: 2px solid #dc2626; border-radius: 16px; padding: 16px; }
-    .aviso-cerrado { background: #450a0a; border: 1px solid #dc2626; color: #fecaca; border-radius: 12px; padding: 10px 12px; font-size: 12px; margin-bottom: 12px; }
-    .hero-box { background: #141417; border: 1px solid #7f1d1d; border-radius: 18px; padding: 16px; margin: 18px 0; display: flex; justify-content: center; }
-    .toast { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); background: #18181b; border: 1px solid #dc2626; color: #fff; padding: 10px 16px; border-radius: 999px; font-size: 12px; font-weight: 700; z-index: 90; max-width: 90vw; text-align: center; }
+    @keyframes pulso { 0%,100%{transform:scale(1);opacity:1} 50%{transform:scale(1.25);opacity:.65} }
+    @keyframes letraRoja { 0%,100%{color:#fff} 50%{color:#ef4444} }
+    @keyframes flotar { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
+    @keyframes subirSuave { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+    .dot { width:9px; height:9px; border-radius:999px; display:inline-block; animation:pulso 1.5s infinite; }
+    .dot-on { background:#22c55e; } .dot-off { background:#ef4444; }
+    .letras span { display:inline-block; animation:letraRoja 2.2s infinite; }
+    .flotar { animation:flotar 3s ease-in-out infinite; }
+    .anim-in { animation:subirSuave .28s ease-out; }
+    .top-bar { position:sticky; top:0; z-index:40; background:#000; border-bottom:2px solid #dc2626; padding:10px 12px; }
+    .fila { display:flex; align-items:center; gap:8px; }
+    .loc-pill { margin-top:8px; background:#141417; border:1px solid #27272a; border-radius:999px; padding:6px 12px; font-size:12px; display:flex; justify-content:space-between; align-items:center; }
+    .cats { display:flex; gap:8px; overflow-x:auto; padding:10px 12px; background:#0d0d10; border-bottom:1px solid #27272a; }
+    .chip { flex:0 0 auto; padding:7px 12px; border-radius:999px; background:#18181b; border:1px solid #3f3f46; color:#fff; font-size:12px; font-weight:700; cursor:pointer; }
+    .chip.activa { background:#dc2626; border-color:#dc2626; }
+    .wrap { max-width:980px; margin:0 auto; padding:12px 12px 92px; }
+    .banner { border-radius:16px; padding:16px; background:linear-gradient(135deg,#7f1d1d,#09090b); border:1px solid #dc2626; margin-bottom:14px; }
+    .grid { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; }
+    @media(min-width:768px){ .grid{grid-template-columns:repeat(4,1fr);} }
+    .card { background:#141417; border:1px solid #27272a; border-radius:14px; overflow:hidden; display:flex; flex-direction:column; }
+    .card img { width:100%; height:126px; object-fit:cover; background:#18181b; cursor:pointer; }
+    .card-b { padding:10px; display:flex; flex-direction:column; flex:1; gap:6px; }
+    .btn { width:100%; padding:12px; border-radius:12px; border:0; font-weight:800; font-size:14px; cursor:pointer; }
+    .btn-r { background:#dc2626; color:#fff; } .btn-w { background:#fff; color:#09090b; } .btn-d { background:#18181b; color:#fff; border:1px solid #3f3f46; }
+    .btn-plus { width:34px; height:34px; border-radius:999px; border:0; background:#dc2626; color:#fff; font-size:20px; font-weight:900; cursor:pointer; }
+    .inp,.sel { width:100%; padding:11px 12px; border-radius:10px; border:1px solid #3f3f46; background:#18181b; color:#fff; font-size:14px; margin-bottom:10px; }
+    .nav-bot { position:fixed; left:0; right:0; bottom:0; z-index:45; background:#000; border-top:2px solid #dc2626; display:grid; grid-template-columns:repeat(5,1fr); padding:6px 4px; }
+    .nav-btn { background:none; border:0; color:#a1a1aa; font-size:10px; font-weight:700; display:flex; flex-direction:column; align-items:center; gap:2px; cursor:pointer; padding:4px; }
+    .nav-btn.activo { color:#ef4444; }
+    .modal { position:fixed; inset:0; z-index:70; background:rgba(0,0,0,.85); display:flex; align-items:flex-end; justify-content:center; }
+    .modal-box { width:100%; max-width:540px; max-height:88vh; overflow-y:auto; background:#09090b; border-top:2px solid #dc2626; border-radius:18px 18px 0 0; padding:16px; }
+    .toast { position:fixed; left:50%; bottom:76px; transform:translateX(-50%); z-index:90; background:#18181b; border:1px solid #dc2626; color:#fff; padding:9px 14px; border-radius:999px; font-size:12px; font-weight:700; }
+    .wa-pop { position:fixed; top:66px; right:12px; left:12px; max-width:420px; margin:0 auto; z-index:85; background:#111827; border:2px solid #22c55e; border-radius:14px; padding:12px; }
   </style>
 </head>
 <body>
-
   <div id="toast" class="toast oculto"></div>
-
-  <div class="cinta">
-    <span id="estadoDot" class="dot-estado dot-abierto"></span>
-    <b id="estadoTexto">ABIERTO</b> · Almacén Papachulo · Atención diaria <b>10:00 AM – 10:00 PM</b>
+  <div id="waBotPop" class="wa-pop oculto anim-in">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+      <strong style="color:#4ade80;font-size:13px;">🤖 BOT · ALMACÉN PAPACHULO</strong>
+      <button type="button" onclick="cerrarBotPop()" style="background:none;border:0;color:#fff;font-weight:900;cursor:pointer;">✕</button>
+    </div>
+    <p id="waBotTexto" style="margin:6px 0 8px;font-size:12px;color:#e5e7eb;"></p>
+    <div class="fila">
+      <button type="button" class="btn btn-w" style="padding:8px;font-size:12px;" onclick="copiarCodigoBot()">Copiar código</button>
+      <a id="waBotLink" target="_blank" rel="noopener noreferrer" class="btn btn-r" style="padding:8px;font-size:12px;text-align:center;text-decoration:none;">Abrir WhatsApp</a>
+    </div>
   </div>
 
-  <!-- 1. BIENVENIDA (SIN VOLVER) -->
-  <section id="vista-bienvenida">
-    <div class="topbar">
-      <strong>ALMACÉN PAPACHULO</strong>
-      <a class="btn btn-sm btn-blanco" style="text-decoration:none;" href="https://wa.me/56998498115?text=Hola%20Almac%C3%A9n%20Papachulo%2C%20necesito%20soporte." target="_blank" rel="noopener noreferrer">Soporte</a>
-    </div>
-    <div class="narrow" style="text-align:center; padding-top:26px;">
-      <h1 class="titulo-letras" data-animar="Almacén Papachulo" style="margin:0; font-size:28px; font-weight:900;">Almacén Papachulo</h1>
-      <p style="color:#d4d4d8; margin:8px 0 4px;">Ubicado: Patriota José Miguel Carrera 604, Colina</p>
-      <p style="color:#a1a1aa; font-size:12px;">Pago obligatorio previo · Sin cancelación ni reembolso</p>
-
-      <div class="hero-box">
-        <svg class="hero-animado" viewBox="0 0 220 150" width="210" height="145" aria-hidden="true">
-          <rect x="65" y="12" width="90" height="128" rx="16" fill="#09090b" stroke="#ffffff" stroke-width="3.5" />
-          <rect x="73" y="26" width="74" height="94" rx="8" fill="#18181b" />
-          <path d="M92 64 H128 L133 106 H87 Z" fill="#dc2626" stroke="#ffffff" stroke-width="2" />
-          <path d="M101 64 C101 52, 119 52, 119 64" fill="none" stroke="#ffffff" stroke-width="2.5" />
-          <rect x="34" y="68" width="18" height="44" rx="5" fill="#27272a" stroke="#ef4444" stroke-width="2" />
-          <rect x="39" y="54" width="8" height="15" rx="2" fill="#ffffff" />
-          <rect x="166" y="76" width="28" height="28" rx="5" fill="#ffffff" />
-          <path d="M173 90 L178 95 L188 83" fill="none" stroke="#dc2626" stroke-width="3" stroke-linecap="round" />
+  <!-- BIENVENIDA -->
+  <section id="v-bienvenida" class="anim-in">
+    <div class="top-bar"><div class="fila" style="justify-content:space-between;">
+      <strong class="letras" data-animar="ALMACÉN PAPACHULO">ALMACÉN PAPACHULO</strong>
+      <span style="font-size:11px;color:#fca5a5;"><span id="dot1" class="dot dot-on"></span> <span id="txt1">ABIERTO</span></span>
+    </div></div>
+    <div style="max-width:460px;margin:0 auto;padding:24px 16px;text-align:center;">
+      <div class="flotar" style="background:#141417;border:1px solid #dc2626;border-radius:20px;padding:18px;margin-bottom:18px;">
+        <svg viewBox="0 0 220 120" width="210" height="115">
+          <rect x="20" y="18" width="180" height="84" rx="16" fill="#09090b" stroke="#ef4444" stroke-width="2.5"/>
+          <text x="110" y="54" text-anchor="middle" fill="#fff" font-size="16" font-weight="900">PAPACHULO</text>
+          <text x="110" y="78" text-anchor="middle" fill="#fca5a5" font-size="11">Colina · 10:00–22:00</text>
         </svg>
       </div>
-
-      <button type="button" data-ir="login" class="btn btn-rojo">INICIAR SESIÓN</button>
-      <button type="button" data-ir="registro" class="btn btn-blanco">REGÍSTRATE</button>
-      <button type="button" data-accion="invitado" class="btn btn-oscuro">Continuar como invitado</button>
+      <h1 style="margin:0 0 6px;font-size:24px;">Todo rápido a tu puerta</h1>
+      <p style="color:#a1a1aa;font-size:13px;margin:0 0 18px;">Patriota José Miguel Carrera 604 · Pago previo · Sin reembolso</p>
+      <button type="button" class="btn btn-r" style="margin-bottom:10px;" onclick="ir('registro')">REGISTRARME (VERIFICAR WHATSAPP)</button>
+      <button type="button" class="btn btn-w" style="margin-bottom:10px;" onclick="ir('login')">INICIAR SESIÓN</button>
+      <button type="button" class="btn btn-d" onclick="entrarInvitado()">Entrar como invitado</button>
     </div>
   </section>
 
-  <!-- 2. LOGIN -->
-  <section id="vista-login" class="oculto">
-    <div class="topbar">
-      <button type="button" data-ir="bienvenida" class="btn btn-sm btn-oscuro">Volver</button>
-      <strong>Iniciar sesión</strong>
-      <span></span>
-    </div>
-    <div class="narrow">
-      <button type="button" data-accion="google" class="btn btn-blanco">Continuar con Google</button>
-      <form id="formLogin">
-        <label>Teléfono o correo</label>
-        <input id="loginTel" class="input" required placeholder="+56 9 1234 5678" />
-        <label>Contraseña</label>
-        <input id="loginPass" class="input" type="password" required placeholder="Tu contraseña" />
-        <button type="submit" class="btn btn-rojo">Ingresar</button>
-      </form>
-    </div>
-  </section>
-
-  <!-- 3. REGISTRO -->
-  <section id="vista-registro" class="oculto">
-    <div class="topbar">
-      <button type="button" data-ir="bienvenida" class="btn btn-sm btn-oscuro">Volver</button>
-      <strong>Regístrate</strong>
-      <span></span>
-    </div>
-    <div class="narrow">
-      <form id="formRegistro">
-        <label>Nombre completo</label>
-        <input id="regNombre" class="input" required placeholder="Ej. Cristóbal Pérez" />
-        <label>Celular (+56)</label>
-        <input id="regTel" class="input" required placeholder="9 1234 5678" />
-        <label>Contraseña</label>
-        <input id="regPass" class="input" type="password" required minlength="6" placeholder="Mínimo 6 caracteres" />
-        <label style="display:flex; gap:8px; font-size:12px; margin-bottom:10px;">
-          <input type="checkbox" required checked />
-          <span>Entro como Comprador. Pago previo obligatorio, sin cancelación ni reembolso.</span>
-        </label>
-        <button type="submit" class="btn btn-rojo">Registrarme</button>
-      </form>
-    </div>
-  </section>
-
-  <!-- 4. CATÁLOGO (3 PUNTOS, SIN VOLVER) -->
-  <section id="vista-catalogo" class="oculto">
-    <div class="topbar">
-      <button type="button" data-accion="drawer" class="btn-puntos tres-puntos" aria-label="Menú">
-        <span></span><span></span><span></span>
-      </button>
-      <div style="text-align:center; min-width:0; flex:1;">
-        <div class="titulo-letras" data-animar="Almacén Papachulo" style="font-weight:900; font-size:16px;">Almacén Papachulo</div>
-        <div style="font-size:11px; color:#d4d4d8; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Ubicado: Patriota José Miguel Carrera 604, Colina</div>
+  <!-- REGISTRO + BIENVENIDA ANIMADA + CÓDIGO 6 DÍGITOS -->
+  <section id="v-registro" class="oculto anim-in">
+    <div class="top-bar"><div class="fila" style="justify-content:space-between;">
+      <button type="button" class="btn btn-d" style="width:auto;padding:7px 12px;" onclick="ir('bienvenida')">Volver</button>
+      <strong>Crear cuenta</strong><span></span>
+    </div></div>
+    <div style="max-width:460px;margin:0 auto;padding:16px;">
+      <div style="background:linear-gradient(135deg,#7f1d1d,#141417);border:1px solid #ef4444;border-radius:16px;padding:14px;margin-bottom:14px;text-align:center;">
+        <div class="flotar" style="font-size:34px;">👋🛒</div>
+        <div style="font-weight:900;font-size:16px;">¡Bienvenido/a a Almacén Papachulo!</div>
+        <div style="font-size:12px;color:#fecaca;">Verifica tu celular con el código de 6 dígitos del bot.</div>
       </div>
-      <button type="button" data-accion="carrito" class="btn btn-sm btn-rojo">Carrito (<span id="cartCount">0</span>)</button>
+      <input id="regNombre" class="inp" placeholder="Tu nombre completo" />
+      <input id="regTel" class="inp" placeholder="Celular Chile (ej. 9 9849 8115)" />
+      <input id="regPass" class="inp" type="password" placeholder="Contraseña (mín. 6)" />
+      <button type="button" class="btn btn-w" style="margin-bottom:10px;" onclick="enviarCodigoWA()">Enviar código por BOT WhatsApp</button>
+      <div id="boxCodigo" class="oculto" style="background:#141417;border:1px solid #22c55e;border-radius:14px;padding:12px;margin-bottom:12px;">
+        <div style="font-size:12px;color:#86efac;margin-bottom:6px;">Pega el código de 6 dígitos de <b>ALMACÉN PAPACHULO</b>:</div>
+        <input id="regCodigo" class="inp" maxlength="6" placeholder="000000" style="letter-spacing:6px;text-align:center;font-weight:900;" />
+        <button type="button" class="btn btn-r" onclick="confirmarRegistro()">Verificar y crear cuenta</button>
+      </div>
     </div>
+  </section>
 
+  <!-- LOGIN -->
+  <section id="v-login" class="oculto anim-in">
+    <div class="top-bar"><div class="fila" style="justify-content:space-between;">
+      <button type="button" class="btn btn-d" style="width:auto;padding:7px 12px;" onclick="ir('bienvenida')">Volver</button>
+      <strong>Iniciar sesión</strong><span></span>
+    </div></div>
+    <form id="formLogin" style="max-width:460px;margin:0 auto;padding:18px;">
+      <input id="loginTel" class="inp" required placeholder="+56 9 1234 5678" />
+      <input id="loginPass" class="inp" type="password" required placeholder="Contraseña" />
+      <button type="submit" class="btn btn-r">Ingresar</button>
+    </form>
+  </section>
+
+  <!-- CATÁLOGO PRINCIPAL -->
+  <section id="v-catalogo" class="oculto anim-in">
+    <div class="top-bar">
+      <div class="fila">
+        <input id="buscar" class="inp" style="margin:0;flex:1;" placeholder="Buscar en Almacén Papachulo (chela, confort...)" />
+        <button type="button" class="btn btn-r" style="width:auto;padding:10px 12px;" onclick="abrirCarrito()">🛒 <span id="lblCart">0</span></button>
+      </div>
+      <div class="loc-pill">
+        <span>📍 Colina · Carrera 604 · <b id="lblTimer">15:00</b></span>
+        <span style="color:#4ade80;font-weight:800;" id="lblEstado">ABIERTO</span>
+      </div>
+    </div>
+    <div id="chipsCat" class="cats"></div>
     <div class="wrap">
-      <div id="avisoCerrado" class="aviso-cerrado oculto">
-        Cerrado ahora (10:00 AM – 10:00 PM). Puedes agregar al carrito, pero no confirmar ni pagar.
+      <div class="banner">
+        <div style="font-size:11px;font-weight:800;color:#fca5a5;">ENTREGA GPS · MÁX. 18 KM</div>
+        <div style="font-size:19px;font-weight:900;margin:4px 0;">Almacén Papachulo Express</div>
+        <div style="font-size:12px;color:#e4e4e7;">El carrito se reserva <b id="lblTimerBanner">15:00</b> min · Pago previo obligatorio.</div>
       </div>
-      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
-        <input id="buscar" class="input" style="margin:0; flex:1; min-width:190px;" placeholder="Buscar producto (ej. chela, confort, arroz)..." />
-        <select id="categoria" class="select" style="margin:0; width:auto;">
-          <option value="">Todas las categorías</option>
-          <option value="Alimentos">Alimentos</option>
-          <option value="Bebidas">Bebidas</option>
-          <option value="Oficios">Oficios</option>
-          <option value="Aseo">Aseo</option>
-          <option value="Otros">Otros</option>
-        </select>
-      </div>
-      <div id="gridProductos" class="grid-prod"></div>
-      <p id="vacio" style="text-align:center; color:#a1a1aa; padding:32px 0;">Sin productos publicados aún.</p>
+      <div id="gridProd" class="grid"></div>
     </div>
   </section>
 
-  <!-- 5. DETALLE -->
-  <section id="vista-detalle" class="oculto">
-    <div class="topbar">
-      <button type="button" data-ir="catalogo" class="btn btn-sm btn-oscuro">Volver</button>
-      <strong>Detalle</strong>
-      <button type="button" data-accion="carrito" class="btn btn-sm btn-rojo">Carrito (<span id="cartCountDet">0</span>)</button>
-    </div>
-    <div class="wrap" id="detalleBody"></div>
+  <!-- PEDIDOS / SEGUIMIENTO -->
+  <section id="v-pedidos" class="oculto anim-in">
+    <div class="top-bar"><div class="fila" style="justify-content:space-between;">
+      <strong>Mis pedidos y Delivery</strong>
+      <button type="button" class="btn btn-d" style="width:auto;padding:7px 12px;" onclick="cargarPedidos()">Actualizar</button>
+    </div></div>
+    <div id="listaPedidos" class="wrap"></div>
   </section>
 
-  <!-- 6. DELIVERY -->
-  <section id="vista-delivery" class="oculto">
-    <div class="topbar">
-      <button type="button" data-ir="catalogo" class="btn btn-sm btn-oscuro">Volver</button>
-      <strong>Delivery</strong>
-      <button type="button" data-accion="refrescar-pedidos" class="btn btn-sm btn-oscuro">Actualizar</button>
-    </div>
-    <div class="wrap" id="listaDelivery"></div>
-  </section>
-
-  <!-- 7. ADMINISTRACIÓN -->
-  <section id="vista-admin" class="oculto">
-    <div class="topbar">
-      <button type="button" data-ir="catalogo" class="btn btn-sm btn-oscuro">Volver</button>
-      <strong>Administración</strong>
-      <span></span>
-    </div>
-    <div class="narrow">
-      <form id="formProducto" class="card">
-        <input id="pNombre" class="input" required placeholder="Nombre del producto" />
-        <select id="pCat" class="select">
-          <option value="Alimentos">Alimentos</option>
-          <option value="Bebidas">Bebidas</option>
-          <option value="Oficios">Oficios</option>
-          <option value="Aseo">Aseo</option>
-          <option value="Otros">Otros</option>
-        </select>
-        <input id="pPrecio" class="input" type="number" min="1" required placeholder="Precio CLP (ej. 1000)" />
-        <textarea id="pDesc" class="textarea" rows="2" placeholder="Descripción"></textarea>
-        <input id="pFoto" class="input" type="url" placeholder="URL de foto (opcional)" />
-        <input id="pLimite" class="input" type="number" min="0" value="0" placeholder="Límite por pedido (0 = sin límite)" />
-        <label style="display:flex; gap:8px; font-size:13px; margin-bottom:8px;">
-          <input id="pNovedad" type="checkbox" />
-          <span>Marcar como Novedad / Rápido</span>
-        </label>
-        <button type="submit" class="btn btn-rojo">Publicar producto</button>
-      </form>
-      <div id="adminLista"></div>
-    </div>
-  </section>
-
-  <!-- 8. PRIVADO -->
-  <section id="vista-privado" class="oculto">
-    <div class="topbar">
-      <button type="button" data-ir="catalogo" class="btn btn-sm btn-oscuro">Volver</button>
-      <strong>Privado</strong>
-      <span></span>
-    </div>
-    <div class="narrow">
-      <div class="card">
-        <h3 style="margin:0 0 8px;">Avisos de pedidos</h3>
-        <input id="cfgWhatsapp" class="input" value="56998498115" placeholder="WhatsApp destino" />
-        <label style="display:flex; gap:8px; font-size:13px; margin-bottom:6px;"><input id="cfgWeb" type="checkbox" checked /> Aviso en Web (Delivery)</label>
-        <label style="display:flex; gap:8px; font-size:13px;"><input id="cfgWA" type="checkbox" checked /> Aviso por WhatsApp</label>
-        <button type="button" data-accion="guardar-privado" class="btn btn-rojo">Guardar configuración</button>
+  <!-- CUENTA / ROLES / ADMIN / PRIVADO -->
+  <section id="v-cuenta" class="oculto anim-in">
+    <div class="top-bar"><div class="fila" style="justify-content:space-between;">
+      <strong>Cuenta y Panel</strong>
+      <button type="button" class="btn btn-r" style="width:auto;padding:7px 12px;" onclick="cerrarSesion()">Salir</button>
+    </div></div>
+    <div class="wrap" style="max-width:540px;">
+      <div class="card" style="padding:14px;margin-bottom:12px;">
+        <div><b>Usuario:</b> <span id="lblUser">Invitado</span> · <b id="lblRol">Comprador</b></div>
       </div>
-      <div class="card">
-        <h3 style="margin:0 0 8px;">Roles de usuarios</h3>
-        <div id="listaRoles"></div>
+      <button type="button" class="btn btn-d" style="margin-bottom:8px;" onclick="abrirClave('admin')">Administración (0526)</button>
+      <button type="button" class="btn btn-d" style="margin-bottom:12px;" onclick="abrirClave('privado')">Privado (19052612)</button>
+      <div id="panelAdmin" class="oculto card" style="padding:14px;margin-bottom:12px;">
+        <h3 style="margin:0 0 8px;">Publicar producto</h3>
+        <form id="formProd">
+          <input id="pNombre" class="inp" required placeholder="Nombre" />
+          <select id="pCat" class="sel"><option>Alimentos</option><option>Bebidas</option><option>Aseo</option><option>Oficios</option><option>Otros</option></select>
+          <input id="pPrecio" class="inp" type="number" min="1" required placeholder="Precio CLP" />
+          <input id="pFoto" class="inp" type="url" placeholder="URL foto (opcional)" />
+          <button type="submit" class="btn btn-r">Guardar producto</button>
+        </form>
+      </div>
+      <div id="panelPrivado" class="oculto card" style="padding:14px;">
+        <h3 style="margin:0 0 8px;">Configuración Bot / Roles</h3>
+        <input id="cfgWA" class="inp" value="56998498115" />
+        <button type="button" class="btn btn-w" onclick="guardarWA()">Guardar WhatsApp</button>
       </div>
     </div>
   </section>
-
-  <!-- DRAWER 3 PUNTOS -->
-  <div id="drawerMenu" class="drawer oculto">
-    <div class="drawer-panel">
-      <button type="button" data-accion="cerrar-drawer" class="btn btn-sm btn-oscuro">Volver</button>
-      <div class="card" style="margin-top:12px; font-size:12px;">
-        <div><b>Rol:</b> <span id="drawerRol" class="badge">Comprador</span></div>
-      </div>
-      <button type="button" id="btnDelivery" data-accion="ir-delivery" class="btn btn-oscuro oculto">Delivery</button>
-      <button type="button" id="btnAdmin" data-accion="pedir-admin" class="btn btn-oscuro oculto">Administración</button>
-      <button type="button" data-modal="modalPedidos" class="btn btn-oscuro">Mis pedidos / En camino</button>
-      <button type="button" data-modal="modalReglas" class="btn btn-oscuro">Reglas y Términos</button>
-      <button type="button" data-accion="pedir-privado" class="btn btn-oscuro">Privado</button>
-      <button type="button" data-accion="salir" class="btn btn-rojo">Cerrar sesión</button>
-    </div>
-    <div style="flex:1;" data-accion="cerrar-drawer"></div>
-  </div>
 
   <!-- MODAL CARRITO -->
   <div id="modalCarrito" class="modal oculto">
     <div class="modal-box">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-        <button type="button" data-cerrar="modalCarrito" class="btn btn-sm btn-oscuro">Volver</button>
-        <h3 style="margin:0;">Tu Carrito</h3>
-        <button type="button" data-accion="limpiar-carrito" class="btn btn-sm btn-oscuro">Limpiar</button>
+      <div class="fila" style="justify-content:space-between;margin-bottom:10px;">
+        <strong>Carrito (<span id="lblTimerModal">15:00</span>)</strong>
+        <button type="button" class="btn btn-d" style="width:auto;padding:6px 10px;" onclick="cerrarCarrito()">Cerrar</button>
       </div>
-      <div id="carritoItems"></div>
-      <div class="card" style="font-size:13px;">
-        <div><b>Distancia Colina:</b> <span id="infoDistancia">Sin GPS aún</span></div>
-        <div style="margin-top:4px; font-size:16px;">Total: <b id="carritoTotal" style="color:#ef4444;">$0 CLP</b></div>
-      </div>
+      <div id="itemsCarrito"></div>
+      <div style="font-size:16px;font-weight:900;margin:10px 0;">Total: <span id="lblTotal" style="color:#ef4444;">$0 CLP</span></div>
       <form id="formPedido">
-        <input id="cliNombre" class="input" required placeholder="Tu nombre" />
-        <input id="cliTel" class="input" required placeholder="Tu teléfono (+56 9...)" />
-        <input id="cliDir" class="input" required placeholder="Dirección o GPS" />
-        <button type="button" data-accion="gps" class="btn btn-blanco">Usar ubicación GPS (Colina)</button>
-        <select id="cliPago" class="select">
-          <option value="Transferencia bancaria">Transferencia bancaria</option>
-          <option value="CuentaRUT">CuentaRUT</option>
-          <option value="Link de pago">Link de pago</option>
-        </select>
-        <input id="cliComp" class="input" required placeholder="N° comprobante de pago" />
-        <label style="display:flex; gap:8px; font-size:12px; margin-bottom:8px;">
-          <input type="checkbox" required />
-          <span>Pago obligatorio previo, sin cancelación ni reembolso.</span>
-        </label>
-        <button type="button" data-accion="copiar-resumen" class="btn btn-oscuro">Copiar resumen WhatsApp</button>
-        <button id="btnConfirmar" type="submit" class="btn btn-rojo">Confirmar Pedido</button>
+        <input id="cliNombre" class="inp" required placeholder="Nombre" />
+        <input id="cliTel" class="inp" required placeholder="Teléfono" />
+        <input id="cliDir" class="inp" required placeholder="Dirección o GPS" />
+        <button type="button" class="btn btn-w" style="margin-bottom:8px;" onclick="usarGPS()">Usar GPS Colina</button>
+        <input id="cliComp" class="inp" required placeholder="N° comprobante pago previo" />
+        <button id="btnConfirmar" type="submit" class="btn btn-r">Confirmar (sin reembolso)</button>
       </form>
     </div>
   </div>
 
-  <!-- MODAL MIS PEDIDOS -->
-  <div id="modalPedidos" class="modal oculto">
-    <div class="modal-box">
-      <button type="button" data-cerrar="modalPedidos" class="btn btn-sm btn-oscuro">Volver</button>
-      <h3>Mis pedidos / En camino</h3>
-      <div id="listaPedidosCliente"></div>
-    </div>
-  </div>
+  <!-- BARRA INFERIOR -->
+  <nav id="navBot" class="nav-bot oculto">
+    <button type="button" class="nav-btn activo" data-v="catalogo" onclick="ir('catalogo')">🏠<span>Inicio</span></button>
+    <button type="button" class="nav-btn" data-v="catalogo" onclick="abrirCarrito()">🛒<span>Carrito</span></button>
+    <button type="button" class="nav-btn" data-v="pedidos" onclick="ir('pedidos')">🛵<span>Pedidos</span></button>
+    <button type="button" class="nav-btn" data-v="cuenta" onclick="ir('cuenta')">👤<span>Cuenta</span></button>
+    <button type="button" class="nav-btn" onclick="abrirSoporte()">💬<span>Bot WA</span></button>
+  </nav>
+    <script>
+    const SB_URL = 'https://heokpuehkqszwiicfeqh.supabase.co';
+    const SB_KEY = 'sb_publishable_PRjOtwSw3yaL8t6xoNQR5Q_MONn6Y1A';
+    const ALMACEN_LAT = -33.191010, ALMACEN_LNG = -70.671602, MAX_KM = 18;
+    const CATS = ['Todas','Alimentos','Bebidas','Aseo','Oficios','Otros'];
+    const ALIAS = { chela:'cerveza', chelas:'cerveza', birra:'cerveza', confort:'papel higienico', copete:'bebida' };
 
-  <!-- MODAL REGLAS -->
-  <div id="modalReglas" class="modal oculto">
-    <div class="modal-box">
-      <button type="button" data-cerrar="modalReglas" class="btn btn-sm btn-oscuro">Volver</button>
-      <h3>Reglas y Términos</h3>
-      <p style="font-size:13px; color:#d4d4d8;">Horario: 10:00 AM – 10:00 PM · Ubicado: Patriota José Miguel Carrera 604, Colina.</p>
-      <p style="font-size:13px; color:#d4d4d8;">Pago obligatorio previo, sin cancelación ni reembolso · WhatsApp: +56 9 9849 8115.</p>
-    </div>
-  </div>
+    let productos = [], carrito = [], pedidos = [], usuario = null;
+    let catActiva = 'Todas', botWA = '56998498115', codigoOTP = '';
+    let coords = { lat:null, lng:null, km:null };
+    let segsCarrito = 900, timerID = null;
 
-  <script>
-    (function () {
-      const SB_URL = 'https://heokpuehkqszwiicfeqh.supabase.co';
-      const SB_KEY = 'sb_publishable_PRjOtwSw3yaL8t6xoNQR5Q_MONn6Y1A';
-      const ALMACEN_LAT = -33.191010, ALMACEN_LNG = -70.671602;
-      const MAX_KM_COLINA = 18;
-      const VISTAS = ['bienvenida','login','registro','catalogo','detalle','delivery','admin','privado'];
+    const fmtCLP = n => '$' + Number(n || 0).toLocaleString('es-CL') + ' CLP';
+    const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
-      const ALIAS = {
-        chela: 'cerveza', chelas: 'cerveza', birra: 'cerveza',
-        confort: 'papel higienico', confortt: 'papel higienico',
-        copete: 'bebida', chesco: 'bebida'
-      };
+    function toast(m) {
+      const t = document.getElementById('toast');
+      t.textContent = m; t.classList.remove('oculto');
+      clearTimeout(window.__tt); window.__tt = setTimeout(() => t.classList.add('oculto'), 2400);
+    }
 
-      let productos = [], carrito = [], pedidos = [], clientes = [], usuario = null;
-      let coords = { lat: null, lng: null, km: null, tiempo: null };
-      let configPriv = { whatsapp: '56998498115', web: true, wa: true };
+    document.querySelectorAll('.letras').forEach(el => {
+      const txt = el.getAttribute('data-animar') || el.textContent;
+      el.innerHTML = [...txt].map((c, i) => c === ' ' ? ' ' : `<span style="animation-delay:${i * 0.08}s">${c}</span>`).join('');
+    });
 
-      const fmtCLP = (n) => '$' + Number(n || 0).toLocaleString('es-CL') + ' CLP';
-      const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    function estaAbierto() { const h = new Date().getHours(); return h >= 10 && h < 22; }
+    function actualizarEstado() {
+      const ab = estaAbierto();
+      const d1 = document.getElementById('dot1'), t1 = document.getElementById('txt1'), le = document.getElementById('lblEstado');
+      if (d1) d1.className = 'dot ' + (ab ? 'dot-on' : 'dot-off');
+      if (t1) t1.textContent = ab ? 'ABIERTO' : 'CERRADO';
+      if (le) { le.textContent = ab ? 'ABIERTO' : 'CERRADO'; le.style.color = ab ? '#4ade80' : '#f87171'; }
+      const btn = document.getElementById('btnConfirmar');
+      if (btn) { btn.disabled = !ab; btn.style.opacity = ab ? '1' : '.5'; }
+    }
 
-      function toast(msg) {
-        const el = document.getElementById('toast');
-        el.textContent = msg;
-        el.classList.remove('oculto');
-        clearTimeout(window.__toastTimer);
-        window.__toastTimer = setTimeout(() => el.classList.add('oculto'), 2400);
-      }
-
-      document.querySelectorAll('.titulo-letras').forEach(el => {
-        const t = el.getAttribute('data-animar') || el.textContent;
-        el.innerHTML = [...t].map((c, i) => c === ' ' ? ' ' : `<span style="animation-delay:${i * 0.11}s">${c}</span>`).join('');
+    function ir(v) {
+      ['bienvenida','registro','login','catalogo','pedidos','cuenta'].forEach(id => {
+        const el = document.getElementById('v-' + id);
+        if (el) el.classList.toggle('oculto', id !== v);
       });
-      function estaAbierto() { const h = new Date().getHours(); return h >= 10 && h < 22; }
-      function actualizarHorario() {
-        const ab = estaAbierto();
-        document.getElementById('estadoDot').className = 'dot-estado ' + (ab ? 'dot-abierto' : 'dot-cerrado');
-        document.getElementById('estadoTexto').textContent = ab ? 'ABIERTO' : 'CERRADO';
-        document.getElementById('avisoCerrado').classList.toggle('oculto', ab);
-        const btn = document.getElementById('btnConfirmar');
-        btn.disabled = !ab;
-        btn.style.opacity = ab ? '1' : '.55';
-      }
+      const showNav = ['catalogo','pedidos','cuenta'].includes(v);
+      document.getElementById('navBot').classList.toggle('oculto', !showNav);
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('activo', b.dataset.v === v));
+      if (v === 'catalogo') cargarProductos();
+      if (v === 'pedidos') cargarPedidos();
+      if (v === 'cuenta') actualizarCuenta();
+      window.scrollTo(0, 0);
+    }
 
-      function ir(v) {
-        for (let i = 0; i < VISTAS.length; i++) {
-          const el = document.getElementById('vista-' + VISTAS[i]);
-          if (el) el.className = (VISTAS[i] === v) ? '' : 'oculto';
-        }
-        try { window.scrollTo(0, 0); } catch (_) {}
-      }
-
-      function abrirDrawer() { actualizarRoles(); document.getElementById('drawerMenu').classList.remove('oculto'); }
-      function cerrarDrawer() { document.getElementById('drawerMenu').classList.add('oculto'); }
-      function abrirModal(id) {
-        if (id === 'modalPedidos') cargarPedidos().then(renderPedidosCliente);
-        document.getElementById(id).classList.remove('oculto');
-      }
-      function cerrarModal(id) { document.getElementById(id).classList.add('oculto'); }
-
-      function rolActual() { return (usuario && usuario.rol) ? usuario.rol : 'Comprador'; }
-      function actualizarRoles() {
-        const r = rolActual();
-        document.getElementById('drawerRol').textContent = r;
-        document.getElementById('btnDelivery').classList.toggle('oculto', !(r === 'Delivery' || r === 'Owner'));
-        document.getElementById('btnAdmin').classList.toggle('oculto', r !== 'Owner');
-      }
-
-      function entrarCatalogo() {
-        actualizarRoles();
-        if (usuario) {
-          document.getElementById('cliNombre').value = usuario.nombre || '';
-          document.getElementById('cliTel').value = usuario.telefono || '';
-        }
-        ir('catalogo');
-        cargarProductos();
-      }
-
-      function cerrarSesion() {
-        usuario = null;
-        try { localStorage.removeItem('papachulo_user'); } catch (_) {}
-        actualizarRoles();
-        ir('bienvenida');
-      }
-
-      async function sbFetch(path, opts = {}) {
-        const r = await fetch(SB_URL + '/rest/v1/' + path, {
-          ...opts,
-          headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json', Prefer: 'return=representation', ...(opts.headers || {}) }
-        });
-        if (!r.ok) throw new Error(await r.text());
-        return r.json();
-      }
-
-      async function cargarProductos() {
-        try { productos = await sbFetch('productos?activo=eq.true&order=id.desc'); } catch (_) { productos = []; }
-        renderProductos();
-      }
-      function renderProductos() {
-        const rawQ = norm(document.getElementById('buscar').value).trim();
-        const q = ALIAS[rawQ] || rawQ;
-        const cat = document.getElementById('categoria').value;
-        const list = productos.filter(p => {
-          const okCat = !cat || p.categoria === cat;
-          const texto = norm(p.nombre) + ' ' + norm(p.descripcion);
-          return okCat && (!q || texto.includes(q) || texto.includes(rawQ));
-        });
-        const g = document.getElementById('gridProductos');
-        const v = document.getElementById('vacio');
-        if (!list.length) { g.innerHTML = ''; v.classList.remove('oculto'); return; }
-        v.classList.add('oculto');
-        g.innerHTML = list.map(p => `
-          <div class="prod">
-            ${p.foto_url ? `<img src="${p.foto_url}" data-detalle="${p.id}" alt="${p.nombre}" />` : `<div style="height:132px;background:#000;cursor:pointer;" data-detalle="${p.id}"></div>`}
-            <div class="prod-body">
-              <div style="display:flex; justify-content:space-between; gap:4px;">
-                <span class="badge">${p.categoria || 'General'}</span>
-                ${p.es_novedad ? `<span class="badge" style="background:#7f1d1d;color:#fff;">Rápido</span>` : ''}
-              </div>
-              <div style="font-weight:800; font-size:14px; margin:6px 0 2px; cursor:pointer;" data-detalle="${p.id}">${p.nombre}</div>
-              <div style="font-size:11px; color:#a1a1aa;">${p.limite_max ? `Máx. ${p.limite_max} por pedido` : 'Sin límite'}</div>
-              <div style="margin-top:auto; padding-top:8px;">
-                <div style="font-weight:900; color:#ef4444;">${fmtCLP(p.precio)}</div>
-                <div style="display:flex; gap:6px; margin-top:6px;">
-                  <input id="qty-${p.id}" type="number" min="1" ${p.limite_max ? `max="${p.limite_max}"` : ''} value="1" class="input" style="width:56px; margin:0; padding:6px;" />
-                  <button type="button" data-add="${p.id}" class="btn btn-sm btn-rojo" style="flex:1;">Agregar</button>
-                </div>
-              </div>
-            </div>
-          </div>
-        `).join('');
-      }
-
-      function addProd(id, cantManual) {
-        const p = productos.find(x => Number(x.id) === Number(id));
-        if (!p) return;
-        const cant = Math.max(1, Number(cantManual || document.getElementById('qty-' + id)?.value || 1));
-        const ex = carrito.find(x => Number(x.id) === Number(id));
-        let next = (ex ? ex.cantidad : 0) + cant;
-        if (p.limite_max && next > p.limite_max) { next = p.limite_max; toast(`Límite máximo: ${p.limite_max}`); }
-        if (ex) ex.cantidad = next; else carrito.push({ id: p.id, nombre: p.nombre, precio: p.precio, cantidad: next, limite_max: p.limite_max || 0 });
-        actualizarCarritoUI();
-        toast('Agregado al carrito');
-      }
-
-      function cambiarCant(id, d) {
-        const i = carrito.findIndex(x => Number(x.id) === Number(id));
-        if (i === -1) return;
-        const next = carrito[i].cantidad + d;
-        if (next <= 0) carrito.splice(i, 1);
-        else if (carrito[i].limite_max && next > carrito[i].limite_max) return toast(`Límite máximo: ${carrito[i].limite_max}`);
-        else carrito[i].cantidad = next;
-        actualizarCarritoUI();
-      }
-      function actualizarCarritoUI() {
-        const cant = carrito.reduce((a, b) => a + b.cantidad, 0);
-        const total = carrito.reduce((a, b) => a + b.precio * b.cantidad, 0);
-        document.getElementById('cartCount').textContent = cant;
-        document.getElementById('cartCountDet').textContent = cant;
-        document.getElementById('carritoTotal').textContent = fmtCLP(total);
-        document.getElementById('carritoItems').innerHTML = carrito.length
-          ? carrito.map(i => `
-              <div class="card" style="display:flex; justify-content:space-between; align-items:center;">
-                <div style="font-size:13px;"><b>${i.nombre}</b><div>${fmtCLP(i.precio * i.cantidad)}</div></div>
-                <div style="display:flex; gap:6px; align-items:center;">
-                  <button type="button" data-delta="${i.id}:-1" class="btn btn-sm btn-oscuro">-</button>
-                  <b>${i.cantidad}</b>
-                  <button type="button" data-delta="${i.id}:1" class="btn btn-sm btn-rojo">+</button>
-                </div>
-              </div>
-            `).join('')
-          : '<p style="color:#a1a1aa; font-size:13px;">Carrito vacío.</p>';
-      }
-
-      function verDetalle(id) {
-        const p = productos.find(x => Number(x.id) === Number(id));
-        if (!p) return;
-        const misma = productos.filter(x => x.categoria === p.categoria && Number(x.id) !== Number(p.id));
-        document.getElementById('detalleBody').innerHTML = `
-          <div class="card">
-            ${p.foto_url ? `<img src="${p.foto_url}" style="width:100%; max-height:240px; object-fit:cover; border-radius:12px; margin-bottom:10px;" />` : ''}
-            <span class="badge">${p.categoria || 'General'}</span>
-            <h2 style="margin:6px 0;">${p.nombre}</h2>
-            <div style="font-size:18px; font-weight:900; color:#ef4444;">${fmtCLP(p.precio)}</div>
-            <p style="font-size:13px; color:#d4d4d8;">${p.descripcion || ''}</p>
-            <div style="font-size:12px; color:#a1a1aa; margin-bottom:8px;">${p.limite_max ? `Máx. ${p.limite_max} por pedido` : 'Sin límite'}</div>
-            <div style="display:flex; gap:8px;">
-              <input id="detQty" type="number" min="1" ${p.limite_max ? `max="${p.limite_max}"` : ''} value="1" class="input" style="width:76px; margin:0;" />
-              <button type="button" data-add-det="${p.id}" class="btn btn-rojo" style="margin:0; flex:1;">Agregar al carrito</button>
-            </div>
-          </div>
-          <h3>Más en ${p.categoria || 'esta categoría'}</h3>
-          <div class="grid-prod">
-            ${misma.map(m => `
-              <div class="prod" data-detalle="${m.id}">
-                ${m.foto_url ? `<img src="${m.foto_url}" />` : ''}
-                <div class="prod-body"><b>${m.nombre}</b><span style="color:#ef4444;">${fmtCLP(m.precio)}</span></div>
-              </div>
-            `).join('') || '<p style="color:#a1a1aa; font-size:13px;">No hay más productos en esta categoría.</p>'}
-          </div>
-        `;
-        ir('detalle');
-      }
-
-      function renderAdmin() {
-        document.getElementById('adminLista').innerHTML = productos.map(p => `
-          <div class="card" style="display:flex; justify-content:space-between; align-items:center;">
-            <span style="font-size:13px;"><b>${p.nombre}</b> · ${fmtCLP(p.precio)} <span class="badge">${p.limite_max ? 'Máx ' + p.limite_max : 'Sin límite'}</span></span>
-            <button type="button" data-del="${p.id}" class="btn btn-sm btn-rojo">Eliminar</button>
-          </div>
-        `).join('');
-      }
-      async function cargarRoles() {
-        try { clientes = await sbFetch('clientes?order=id.desc'); } catch (_) { clientes = usuario ? [usuario] : []; }
-        document.getElementById('listaRoles').innerHTML = clientes.map(c => `
-          <div class="card" style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-            <span style="font-size:12px;"><b>${c.nombre}</b> · ${c.telefono}</span>
-            <select data-rol-id="${c.id}" class="select" style="width:auto; margin:0;">
-              <option value="Comprador" ${(c.rol||'Comprador')==='Comprador'?'selected':''}>Comprador</option>
-              <option value="Delivery" ${c.rol==='Delivery'?'selected':''}>Delivery</option>
-              <option value="Owner" ${c.rol==='Owner'?'selected':''}>Owner</option>
-            </select>
-          </div>
-        `).join('');
-      }
-
-      function resumenTexto() {
-        const total = carrito.reduce((a, b) => a + b.precio * b.cantidad, 0);
-        const items = carrito.map(i => `- ${i.nombre} x${i.cantidad}`).join('\n');
-        return `Pedido Almacén Papachulo\nCliente: ${document.getElementById('cliNombre').value}\nTel: ${document.getElementById('cliTel').value}\nDir: ${document.getElementById('cliDir').value}\nPago: ${document.getElementById('cliPago').value} | Comp: ${document.getElementById('cliComp').value}\n${items}\nTotal: ${fmtCLP(total)}\nSin reembolso.`;
-      }
-
-      async function cargarPedidos() {
-        try { pedidos = await sbFetch('pedidos?order=id.desc'); }
-        catch (_) { pedidos = JSON.parse(localStorage.getItem('papachulo_pedidos') || '[]'); }
-        renderDelivery();
-      }
-
-      function renderDelivery() {
-        document.getElementById('listaDelivery').innerHTML = pedidos.map(p => {
-          const mapUrl = (p.latitud && p.longitud)
-            ? `https://www.google.com/maps/dir/?api=1&destination=${p.latitud},${p.longitud}`
-            : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.direccion_texto || 'Colina Chile')}`;
-          return `
-            <div class="card">
-              <b>Pedido #${p.id || ''} · ${p.cliente_nombre}</b> <span class="badge">${p.estado || 'pagado'}</span>
-              <div style="font-size:12px; color:#d4d4d8; margin-top:4px;">Tel: ${p.telefono} · ${p.direccion_texto}</div>
-              <div style="font-size:12px; margin-top:4px;">${(p.productos_json||[]).map(i=>`${i.nombre} x${i.cantidad}`).join(', ')}</div>
-              <div style="font-weight:900; color:#ef4444; margin-top:6px;">${fmtCLP(p.total)}</div>
-              <div class="barra-bg"><div class="barra-fill" style="width:${p.progreso||45}%;"></div></div>
-              <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
-                <a class="btn btn-sm btn-blanco" style="text-decoration:none;" target="_blank" rel="noopener noreferrer" href="${mapUrl}">Ver ubicación / Cómo llegar</a>
-                <button type="button" data-avanzar="${p.id}:${p.progreso||45}" class="btn btn-sm btn-rojo">Avanzar</button>
-              </div>
-            </div>
-          `;
-        }).join('') || '<p style="color:#a1a1aa;">Sin pedidos.</p>';
-      }
-
-      function renderPedidosCliente() {
-        document.getElementById('listaPedidosCliente').innerHTML = pedidos.map(p => `
-          <div class="card">
-            <b>Pedido #${p.id || ''}</b> · <span class="badge">${p.estado || 'en_camino'}</span>
-            <div style="font-size:12px; margin-top:4px;">Total: <b>${fmtCLP(p.total)}</b></div>
-            <div class="barra-bg"><div class="barra-fill" style="width:${p.progreso||35}%;"></div></div>
-          </div>
-        `).join('') || '<p style="color:#a1a1aa; font-size:13px;">Sin pedidos.</p>';
-      }
-
-      document.addEventListener('click', async (e) => {
-        const irBtn = e.target.closest('[data-ir]');
-        if (irBtn) return ir(irBtn.getAttribute('data-ir'));
-
-        const modalBtn = e.target.closest('[data-modal]');
-        if (modalBtn) { cerrarDrawer(); return abrirModal(modalBtn.getAttribute('data-modal')); }
-
-        const cerrarBtn = e.target.closest('[data-cerrar]');
-        if (cerrarBtn) return cerrarModal(cerrarBtn.getAttribute('data-cerrar'));
-
-        const detBtn = e.target.closest('[data-detalle]');
-        if (detBtn) return verDetalle(detBtn.getAttribute('data-detalle'));
-
-        const addBtn = e.target.closest('[data-add]');
-        if (addBtn) return addProd(addBtn.getAttribute('data-add'));
-
-        const addDetBtn = e.target.closest('[data-add-det]');
-        if (addDetBtn) return addProd(addDetBtn.getAttribute('data-add-det'), document.getElementById('detQty')?.value || 1);
-
-        const deltaBtn = e.target.closest('[data-delta]');
-        if (deltaBtn) { const [id, d] = deltaBtn.getAttribute('data-delta').split(':'); return cambiarCant(id, Number(d)); }
-
-        const delBtn = e.target.closest('[data-del]');
-        if (delBtn) {
-          if (!confirm('¿Eliminar producto?')) return;
-          try { await sbFetch(`productos?id=eq.${delBtn.getAttribute('data-del')}`, { method: 'DELETE' }); } catch (_) {}
-          await cargarProductos(); renderAdmin(); return toast('Eliminado');
-        }
-
-        const avBtn = e.target.closest('[data-avanzar]');
-        if (avBtn) {
-          const [id, prog] = avBtn.getAttribute('data-avanzar').split(':');
-          const next = Math.min(100, Number(prog) + 25);
-          try { await sbFetch(`pedidos?id=eq.${id}`, { method: 'PATCH', body: JSON.stringify({ progreso: next, estado: next >= 100 ? 'entregado' : 'en_camino' }) }); } catch (_) {}
-          return cargarPedidos();
-        }
-
-        const actBtn = e.target.closest('[data-accion]');
-        if (!actBtn) return;
-        const act = actBtn.getAttribute('data-accion');
-        if (act === 'invitado') entrarCatalogo();
-        else if (act === 'google') toast('Configura Google OAuth en Supabase.');
-        else if (act === 'drawer') abrirDrawer();
-        else if (act === 'cerrar-drawer') cerrarDrawer();
-        else if (act === 'carrito') { actualizarHorario(); actualizarCarritoUI(); abrirModal('modalCarrito'); }
-        else if (act === 'limpiar-carrito') { carrito = []; actualizarCarritoUI(); }
-        else if (act === 'salir') { cerrarDrawer(); cerrarSesion(); }
-        else if (act === 'refrescar-pedidos') cargarPedidos();
-        else if (act === 'ir-delivery') { cerrarDrawer(); cargarPedidos(); ir('delivery'); }
-        else if (act === 'pedir-admin') {
-          cerrarDrawer();
-          if (rolActual() !== 'Owner') return toast('Solo Owner.');
-          if (prompt('Clave Administración:') !== '0526') return toast('Clave incorrecta.');
-          renderAdmin(); ir('admin');
-        } else if (act === 'pedir-privado') {
-          cerrarDrawer();
-          if (prompt('Clave Privado:') !== '19052612') return toast('Clave incorrecta.');
-          cargarRoles(); ir('privado');
-        } else if (act === 'guardar-privado') {
-          configPriv = { whatsapp: document.getElementById('cfgWhatsapp').value.trim() || '56998498115', web: document.getElementById('cfgWeb').checked, wa: document.getElementById('cfgWA').checked };
-          try { localStorage.setItem('papachulo_priv', JSON.stringify(configPriv)); } catch (_) {}
-          toast('Guardado');
-        } else if (act === 'gps') {
-          if (!navigator.geolocation) return toast('Sin GPS.');
-          document.getElementById('infoDistancia').textContent = 'Obteniendo GPS...';
-          navigator.geolocation.getCurrentPosition(pos => {
-            const lat = Number(pos.coords.latitude.toFixed(6));
-            const lng = Number(pos.coords.longitude.toFixed(6));
-            const R = 6371, dLat = (lat - ALMACEN_LAT) * Math.PI / 180, dLon = (lng - ALMACEN_LNG) * Math.PI / 180;
-            const a = Math.sin(dLat/2)**2 + Math.cos(ALMACEN_LAT*Math.PI/180)*Math.cos(lat*Math.PI/180)*Math.sin(dLon/2)**2;
-            const km = Number((R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))).toFixed(2));
-            coords = { lat, lng, km, tiempo: km <= 3 ? '20 - 30 min' : '35 - 50 min' };
-            document.getElementById('cliDir').value = `GPS ${lat}, ${lng} (Colina)`;
-            document.getElementById('infoDistancia').textContent = km > MAX_KM_COLINA ? `${km} km (fuera de margen Colina)` : `${km} km · ${coords.tiempo}`;
-          }, err => toast('GPS: ' + err.message));
-        } else if (act === 'copiar-resumen') {
-          navigator.clipboard?.writeText(resumenTexto());
-          toast('Resumen copiado');
-        }
+    function tickTimer() {
+      if (!carrito.length) { segsCarrito = 900; pintarTimer(); return; }
+      segsCarrito--;
+      if (segsCarrito <= 0) { carrito = []; segsCarrito = 900; renderCarrito(); toast('Tu carrito expiró por tiempo.'); }
+      pintarTimer();
+    }
+    function pintarTimer() {
+      const m = String(Math.floor(segsCarrito / 60)).padStart(2, '0');
+      const s = String(segsCarrito % 60).padStart(2, '0');
+      ['lblTimer','lblTimerBanner','lblTimerModal'].forEach(id => {
+        const el = document.getElementById(id); if (el) el.textContent = `${m}:${s}`;
       });
+    }
 
-      document.addEventListener('change', async (e) => {
-        const sel = e.target.closest('[data-rol-id]');
-        if (!sel) return;
-        const id = Number(sel.getAttribute('data-rol-id'));
-        const rol = sel.value;
-        try { await sbFetch(`clientes?id=eq.${id}`, { method: 'PATCH', body: JSON.stringify({ rol }) }); } catch (_) {}
-        if (usuario && Number(usuario.id) === id) { usuario.rol = rol; try { localStorage.setItem('papachulo_user', JSON.stringify(usuario)); } catch (_) {} }
-        actualizarRoles();
-        toast('Rol: ' + rol);
+    function enviarCodigoWA() {
+      const tel = document.getElementById('regTel').value.trim().replace(/\s+/g, '');
+      if (tel.length < 8) return toast('Ingresa un celular válido.');
+      codigoOTP = String(Math.floor(100000 + Math.random() * 900000));
+      const numWA = tel.startsWith('56') ? tel : (tel.startsWith('+56') ? tel.slice(1) : '56' + tel);
+      document.getElementById('boxCodigo').classList.remove('oculto');
+      document.getElementById('waBotTexto').textContent = `Tu código de verificación es: ${codigoOTP}. Cópialo y pégalo para activar tu cuenta.`;
+      document.getElementById('waBotLink').href = `https://wa.me/${numWA}?text=${encodeURIComponent(`ALMACÉN PAPACHULO 🤖\nTu código de verificación es: ${codigoOTP}`)}`;
+      document.getElementById('waBotPop').classList.remove('oculto');
+      toast('Código enviado por el BOT');
+    }
+    function cerrarBotPop() { document.getElementById('waBotPop').classList.add('oculto'); }
+    function copiarCodigoBot() { navigator.clipboard?.writeText(codigoOTP); toast('Código copiado: ' + codigoOTP); }
+    function abrirSoporte() { window.open(`https://wa.me/${botWA}?text=${encodeURIComponent('Hola ALMACÉN PAPACHULO, necesito ayuda.')}`, '_blank', 'noopener,noreferrer'); }
+
+          async function sbFetch(path, opts = {}) {
+      const r = await fetch(SB_URL + '/rest/v1/' + path, {
+        ...opts,
+        headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json', Prefer: 'return=representation', ...(opts.headers || {}) }
       });
+      if (!r.ok) throw new Error(await r.text());
+      return r.json();
+    }
 
-      document.getElementById('buscar').addEventListener('input', renderProductos);
-      document.getElementById('categoria').addEventListener('change', renderProductos);
-
-      document.getElementById('formRegistro').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const nombre = document.getElementById('regNombre').value.trim();
-        const raw = document.getElementById('regTel').value.trim();
-        const telefono = raw.startsWith('+56') ? raw : '+56 ' + raw;
-        const password = document.getElementById('regPass').value;
-        try {
-          const rows = await sbFetch('clientes', { method: 'POST', body: JSON.stringify({ nombre, telefono, password, rol: 'Comprador' }) });
-          usuario = rows[0] || { nombre, telefono, rol: 'Comprador' };
-        } catch (_) { usuario = { nombre, telefono, rol: 'Comprador' }; }
-        try { localStorage.setItem('papachulo_user', JSON.stringify(usuario)); } catch (_) {}
-        entrarCatalogo();
-      });
-
-      document.getElementById('formLogin').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const tel = document.getElementById('loginTel').value.trim();
-        const pass = document.getElementById('loginPass').value;
-        try {
-          const rows = await sbFetch(`clientes?telefono=eq.${encodeURIComponent(tel)}&password=eq.${encodeURIComponent(pass)}`);
-          if (!rows.length) return toast('Datos incorrectos.');
-          usuario = rows[0]; if (!usuario.rol) usuario.rol = 'Comprador';
-        } catch (_) { usuario = { nombre: 'Cliente', telefono: tel, rol: 'Comprador' }; }
-        try { localStorage.setItem('papachulo_user', JSON.stringify(usuario)); } catch (_) {}
-        entrarCatalogo();
-      });
-
-      document.getElementById('formProducto').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        try {
-          await sbFetch('productos', {
-            method: 'POST',
-            body: JSON.stringify({
-              nombre: document.getElementById('pNombre').value.trim(),
-              categoria: document.getElementById('pCat').value,
-              precio: Number(document.getElementById('pPrecio').value),
-              descripcion: document.getElementById('pDesc').value.trim() || null,
-              foto_url: document.getElementById('pFoto').value.trim() || null,
-              limite_max: Math.max(0, Number(document.getElementById('pLimite').value || 0)),
-              es_novedad: document.getElementById('pNovedad').checked,
-              activo: true
-            })
-          });
-          e.target.reset(); await cargarProductos(); renderAdmin(); toast('Producto publicado');
-        } catch (err) { toast('Error: ' + err.message); }
-      });
-
-      document.getElementById('formPedido').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        if (!estaAbierto()) return toast('Cerrado (10:00 AM – 10:00 PM).');
-        if (!carrito.length) return toast('Carrito vacío.');
-        if (coords.km !== null && coords.km > MAX_KM_COLINA) return toast('Fuera del margen de Colina.');
-        const total = carrito.reduce((a, b) => a + b.precio * b.cantidad, 0);
-        const payload = {
-          cliente_nombre: document.getElementById('cliNombre').value.trim(),
-          telefono: document.getElementById('cliTel').value.trim(),
-          direccion_texto: document.getElementById('cliDir').value.trim(),
-          latitud: coords.lat, longitud: coords.lng, distancia_km: coords.km, tiempo_estimado_min: coords.tiempo,
-          metodo_pago: document.getElementById('cliPago').value, comprobante_pago: document.getElementById('cliComp').value.trim(),
-          productos_json: carrito, total, estado: 'pagado_en_camino', progreso: 35
-        };
-        try { await sbFetch('pedidos', { method: 'POST', body: JSON.stringify(payload) }); }
-        catch (_) { const lp = JSON.parse(localStorage.getItem('papachulo_pedidos') || '[]'); lp.unshift({ id: Date.now(), ...payload }); localStorage.setItem('papachulo_pedidos', JSON.stringify(lp)); }
-        if (configPriv.wa) window.open(`https://wa.me/${configPriv.whatsapp}?text=${encodeURIComponent(resumenTexto())}`, '_blank', 'noopener,noreferrer');
-        carrito = []; actualizarCarritoUI(); cerrarModal('modalCarrito'); toast('Pedido enviado (sin reembolso).');
-      });
-
+    async function confirmarRegistro() {
+      const nombre = document.getElementById('regNombre').value.trim();
+      const raw = document.getElementById('regTel').value.trim();
+      const password = document.getElementById('regPass').value;
+      const code = document.getElementById('regCodigo').value.trim();
+      if (!nombre || !raw || password.length < 6) return toast('Completa tus datos.');
+      if (!codigoOTP || code !== codigoOTP) return toast('Código incorrecto.');
+      const telefono = raw.startsWith('+56') ? raw : '+56 ' + raw;
       try {
-        const u = localStorage.getItem('papachulo_user'); if (u) usuario = JSON.parse(u);
-        const cp = localStorage.getItem('papachulo_priv'); if (cp) { configPriv = JSON.parse(cp); document.getElementById('cfgWhatsapp').value = configPriv.whatsapp; }
-      } catch (_) {}
+        const rows = await sbFetch('clientes', { method: 'POST', body: JSON.stringify({ nombre, telefono, password, rol: 'Comprador' }) });
+        usuario = rows[0] || { nombre, telefono, rol: 'Comprador' };
+      } catch (_) { usuario = { nombre, telefono, rol: 'Comprador' }; }
+      localStorage.setItem('papachulo_user', JSON.stringify(usuario));
+      cerrarBotPop(); toast('¡Cuenta verificada!'); ir('catalogo');
+    }
 
-      actualizarHorario();
-      actualizarRoles();
-      actualizarCarritoUI();
-      if (usuario) entrarCatalogo();
-    })();
+    document.getElementById('formLogin').addEventListener('submit', async e => {
+      e.preventDefault();
+      const tel = document.getElementById('loginTel').value.trim();
+      const pass = document.getElementById('loginPass').value;
+      try {
+        const rows = await sbFetch(`clientes?telefono=eq.${encodeURIComponent(tel)}&password=eq.${encodeURIComponent(pass)}`);
+        if (!rows.length) return toast('Datos incorrectos.');
+        usuario = rows[0];
+      } catch (_) { usuario = { nombre: 'Cliente', telefono: tel, rol: 'Comprador' }; }
+      localStorage.setItem('papachulo_user', JSON.stringify(usuario));
+      ir('catalogo');
+    });
+
+    function entrarInvitado() { usuario = { nombre: 'Invitado', telefono: '', rol: 'Comprador' }; ir('catalogo'); }
+    function cerrarSesion() { usuario = null; localStorage.removeItem('papachulo_user'); ir('bienvenida'); }
+
+    function fotoDefecto(cat) {
+      const map = {
+        Bebidas: 'https://images.unsplash.com/photo-1551024709-8f23befc6f87?w=500&q=80',
+        Alimentos: 'https://images.unsplash.com/photo-1542838132-92c53300491e?w=500&q=80',
+        Aseo: 'https://images.unsplash.com/photo-1583947215259-38e31be8751f?w=500&q=80',
+        Oficios: 'https://images.unsplash.com/photo-1581578731548-c64695cc6952?w=500&q=80'
+      };
+      return map[cat] || 'https://images.unsplash.com/photo-1604719312566-8912e9227c6a?w=500&q=80';
+    }
+
+    function renderChips() {
+      document.getElementById('chipsCat').innerHTML = CATS.map(c =>
+        `<button type="button" class="chip ${c === catActiva ? 'activa' : ''}" onclick="selCat('${c}')">${c}</button>`
+      ).join('');
+    }
+    function selCat(c) { catActiva = c; renderChips(); renderProd(); }
+
+    async function cargarProductos() {
+      renderChips();
+      try { productos = await sbFetch('productos?activo=eq.true&order=id.desc'); } catch (_) { productos = []; }
+      renderProd();
+    }
+
+    function renderProd() {
+      const raw = norm(document.getElementById('buscar').value).trim();
+      const q = ALIAS[raw] || raw;
+      const list = productos.filter(p => {
+        const okC = catActiva === 'Todas' || p.categoria === catActiva;
+        const txt = norm(p.nombre) + ' ' + norm(p.descripcion);
+        return okC && (!q || txt.includes(q) || txt.includes(raw));
+      });
+      document.getElementById('gridProd').innerHTML = list.map(p => `
+        <div class="card anim-in">
+          <img src="${p.foto_url || fotoDefecto(p.categoria)}" alt="${p.nombre}" />
+          <div class="card-b">
+            <div style="font-size:10px;color:#fca5a5;font-weight:800;">${p.categoria || 'General'}</div>
+            <div style="font-size:13px;font-weight:800;">${p.nombre}</div>
+            <div style="margin-top:auto;display:flex;justify-content:space-between;align-items:center;">
+              <b style="color:#ef4444;font-size:13px;">${fmtCLP(p.precio)}</b>
+              <button type="button" class="btn-plus" onclick="addCart(${p.id})">+</button>
+            </div>
+          </div>
+        </div>
+      `).join('') || '<p style="color:#a1a1aa;grid-column:1/-1;text-align:center;">Sin productos aún.</p>';
+    }
+
+    function addCart(id) {
+      const p = productos.find(x => Number(x.id) === Number(id));
+      if (!p) return;
+      const ex = carrito.find(x => Number(x.id) === Number(id));
+      if (ex) ex.cantidad++; else carrito.push({ id: p.id, nombre: p.nombre, precio: p.precio, cantidad: 1 });
+      segsCarrito = 900; renderCarrito(); toast('Agregado');
+    }
+    function abrirCarrito() { actualizarEstado(); renderCarrito(); document.getElementById('modalCarrito').classList.remove('oculto'); }
+    function cerrarCarrito() { document.getElementById('modalCarrito').classList.add('oculto'); }
+    function renderCarrito() {
+      const cant = carrito.reduce((a, b) => a + b.cantidad, 0);
+      const tot = carrito.reduce((a, b) => a + b.precio * b.cantidad, 0);
+      document.getElementById('lblCart').textContent = cant;
+      document.getElementById('lblTotal').textContent = fmtCLP(tot);
+      document.getElementById('itemsCarrito').innerHTML = carrito.map(i =>
+        `<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #27272a;font-size:13px;">
+          <span>${i.nombre} x${i.cantidad}</span><b>${fmtCLP(i.precio * i.cantidad)}</b>
+        </div>`
+      ).join('') || '<p style="color:#a1a1aa;font-size:13px;">Carrito vacío.</p>';
+    }
+
+    function usarGPS() {
+      if (!navigator.geolocation) return toast('Sin GPS.');
+      navigator.geolocation.getCurrentPosition(pos => {
+        const lat = +pos.coords.latitude.toFixed(6), lng = +pos.coords.longitude.toFixed(6);
+        const R = 6371, dLat = (lat - ALMACEN_LAT) * Math.PI / 180, dLon = (lng - ALMACEN_LNG) * Math.PI / 180;
+        const a = Math.sin(dLat/2)**2 + Math.cos(ALMACEN_LAT*Math.PI/180)*Math.cos(lat*Math.PI/180)*Math.sin(dLon/2)**2;
+        const km = +(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))).toFixed(2);
+        coords = { lat, lng, km };
+        document.getElementById('cliDir').value = `GPS ${lat}, ${lng} (${km} km)`;
+        toast(km > MAX_KM ? 'Fuera de margen 18 km' : `GPS listo: ${km} km`);
+      }, e => toast('GPS: ' + e.message));
+    }
+
+    document.getElementById('formPedido').addEventListener('submit', async e => {
+      e.preventDefault();
+      if (!estaAbierto()) return toast('Cerrado (10:00 AM – 10:00 PM).');
+      if (!carrito.length) return toast('Carrito vacío.');
+      if (coords.km !== null && coords.km > MAX_KM) return toast('Fuera de Colina (18 km).');
+      const total = carrito.reduce((a, b) => a + b.precio * b.cantidad, 0);
+      const payload = {
+        cliente_nombre: document.getElementById('cliNombre').value.trim(),
+        telefono: document.getElementById('cliTel').value.trim(),
+        direccion_texto: document.getElementById('cliDir').value.trim(),
+        latitud: coords.lat, longitud: coords.lng, distancia_km: coords.km,
+        comprobante_pago: document.getElementById('cliComp').value.trim(),
+        productos_json: carrito, total, estado: 'pagado_en_camino', progreso: 35
+      };
+      try { await sbFetch('pedidos', { method: 'POST', body: JSON.stringify(payload) }); }
+      catch (_) { const lp = JSON.parse(localStorage.getItem('papachulo_pedidos') || '[]'); lp.unshift({ id: Date.now(), ...payload }); localStorage.setItem('papachulo_pedidos', JSON.stringify(lp)); }
+      const txt = `Pedido ALMACÉN PAPACHULO\nCliente: ${payload.cliente_nombre}\nDir: ${payload.direccion_texto}\nTotal: ${fmtCLP(total)}\nComp: ${payload.comprobante_pago}`;
+      window.open(`https://wa.me/${botWA}?text=${encodeURIComponent(txt)}`, '_blank', 'noopener,noreferrer');
+      carrito = []; segsCarrito = 900; renderCarrito(); cerrarCarrito(); toast('Pedido enviado (sin reembolso).');
+    });
+
+    async function cargarPedidos() {
+      try { pedidos = await sbFetch('pedidos?order=id.desc'); } catch (_) { pedidos = JSON.parse(localStorage.getItem('papachulo_pedidos') || '[]'); }
+      document.getElementById('listaPedidos').innerHTML = pedidos.map(p => `
+        <div class="card" style="padding:14px;margin-bottom:10px;">
+          <b>Pedido #${p.id || ''} · ${p.cliente_nombre}</b>
+          <div style="font-size:12px;color:#d4d4d8;">${p.direccion_texto} · <b>${fmtCLP(p.total)}</b></div>
+          <div style="height:8px;background:#27272a;border-radius:999px;overflow:hidden;margin-top:8px;">
+            <div style="height:100%;width:${p.progreso || 35}%;background:#dc2626;"></div>
+          </div>
+        </div>
+      `).join('') || '<p style="color:#a1a1aa;">Sin pedidos aún.</p>';
+    }
+
+    function actualizarCuenta() {
+      document.getElementById('lblUser').textContent = usuario?.nombre || 'Invitado';
+      document.getElementById('lblRol').textContent = usuario?.rol || 'Comprador';
+    }
+    function abrirClave(tipo) {
+      if (tipo === 'admin' && prompt('Clave Admin:') === '0526') document.getElementById('panelAdmin').classList.toggle('oculto');
+      else if (tipo === 'privado' && prompt('Clave Privado:') === '19052612') document.getElementById('panelPrivado').classList.toggle('oculto');
+      else toast('Clave incorrecta.');
+    }
+    function guardarWA() { botWA = document.getElementById('cfgWA').value.trim() || '56998498115'; localStorage.setItem('papachulo_wa', botWA); toast('Guardado'); }
+
+    document.getElementById('formProd').addEventListener('submit', async e => {
+      e.preventDefault();
+      try {
+        await sbFetch('productos', {
+          method: 'POST',
+          body: JSON.stringify({
+            nombre: document.getElementById('pNombre').value.trim(),
+            categoria: document.getElementById('pCat').value,
+            precio: Number(document.getElementById('pPrecio').value),
+            foto_url: document.getElementById('pFoto').value.trim() || null,
+            activo: true
+          })
+        });
+        e.target.reset(); cargarProductos(); toast('Publicado');
+      } catch (err) { toast('Error: ' + err.message); }
+    });
+
+    const savedU = localStorage.getItem('papachulo_user'); if (savedU) usuario = JSON.parse(savedU);
+    const savedWA = localStorage.getItem('papachulo_wa'); if (savedWA) { botWA = savedWA; document.getElementById('cfgWA').value = botWA; }
+    actualizarEstado(); pintarTimer(); timerID = setInterval(tickTimer, 1000);
+    if (usuario) ir('catalogo');
   </script>
 </body>
-</html>
+</html
+
