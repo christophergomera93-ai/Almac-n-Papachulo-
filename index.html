@@ -9,36 +9,13 @@
     html, body { margin: 0; padding: 0; background: #09090b; color: #ffffff; font-family: system-ui, -apple-system, sans-serif; overflow-x: hidden; }
     .oculto { display: none !important; }
 
-    /* Solo elementos NO interactivos animados */
-    @keyframes pulsoEstado {
-      0%, 100% { transform: scale(1); opacity: 1; }
-      50% { transform: scale(1.3); opacity: .65; }
-    }
-    .dot-estado { width: 10px; height: 10px; border-radius: 999px; display: inline-block; animation: pulsoEstado 1.6s ease-in-out infinite; }
+    .dot-estado { width: 10px; height: 10px; border-radius: 999px; display: inline-block; }
     .dot-abierto { background: #22c55e; }
     .dot-cerrado { background: #ef4444; }
 
-    @keyframes colorLetra {
-      0%, 100% { color: #ffffff; }
-      50% { color: #ef4444; }
-    }
-    .titulo-letras span { display: inline-block; animation: colorLetra 2.4s ease-in-out infinite; }
+    .tres-puntos span { display: block; width: 5px; height: 5px; border-radius: 999px; background: #ffffff; margin: 3px auto; }
+    .tres-puntos span:nth-child(2) { background: #ef4444; }
 
-    @keyframes flotarHero {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-6px); }
-    }
-    .hero-animado { animation: flotarHero 3s ease-in-out infinite; }
-
-    @keyframes ondaPuntos {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-2px); }
-    }
-    .tres-puntos span { display: block; width: 5px; height: 5px; border-radius: 999px; background: #ffffff; margin: 3px auto; animation: ondaPuntos 1.3s ease-in-out infinite; }
-    .tres-puntos span:nth-child(2) { background: #ef4444; animation-delay: .18s; }
-    .tres-puntos span:nth-child(3) { animation-delay: .36s; }
-
-    /* Controles SIN animación */
     .cinta { background: #450a0a; border-bottom: 1px solid #991b1b; padding: 6px 10px; text-align: center; font-size: 12px; }
     .topbar { background: #000000; border-bottom: 2px solid #dc2626; padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px; position: sticky; top: 0; z-index: 30; }
     .wrap { max-width: 980px; margin: 0 auto; padding: 16px; }
@@ -81,21 +58,18 @@
       <a class="btn btn-sm btn-blanco" style="text-decoration:none;" href="https://wa.me/56998498115?text=Hola%20Almac%C3%A9n%20Papachulo%2C%20necesito%20soporte." target="_blank" rel="noopener noreferrer">Soporte</a>
     </div>
     <div class="narrow" style="text-align:center; padding-top:26px;">
-      <h1 class="titulo-letras" data-animar="Almacén Papachulo" style="margin:0; font-size:28px; font-weight:900;">Almacén Papachulo</h1>
+      <h1 style="margin:0; font-size:28px; font-weight:900;">Almacén <span style="color:#ef4444;">Papachulo</span></h1>
       <p style="color:#d4d4d8; margin:8px 0 4px;">Ubicado: Patriota José Miguel Carrera 604, Colina</p>
       <p style="color:#a1a1aa; font-size:12px;">Pago obligatorio previo · Sin cancelación ni reembolso</p>
 
       <div class="hero-box">
-        <svg class="hero-animado" viewBox="0 0 220 150" width="210" height="145" aria-hidden="true">
+        <svg viewBox="0 0 220 150" width="210" height="145" aria-hidden="true">
           <rect x="65" y="12" width="90" height="128" rx="16" fill="#09090b" stroke="#ffffff" stroke-width="3.5" />
           <rect x="73" y="26" width="74" height="94" rx="8" fill="#18181b" />
-          <!-- Bolsa de almacén -->
           <path d="M92 64 H128 L133 106 H87 Z" fill="#dc2626" stroke="#ffffff" stroke-width="2" />
           <path d="M101 64 C101 52, 119 52, 119 64" fill="none" stroke="#ffffff" stroke-width="2.5" />
-          <!-- Botella -->
           <rect x="34" y="68" width="18" height="44" rx="5" fill="#27272a" stroke="#ef4444" stroke-width="2" />
           <rect x="39" y="54" width="8" height="15" rx="2" fill="#ffffff" />
-          <!-- Caja / producto -->
           <rect x="166" y="76" width="28" height="28" rx="5" fill="#ffffff" />
           <path d="M173 90 L178 95 L188 83" fill="none" stroke="#dc2626" stroke-width="3" stroke-linecap="round" />
         </svg>
@@ -157,7 +131,7 @@
         <span></span><span></span><span></span>
       </button>
       <div style="text-align:center; min-width:0; flex:1;">
-        <div class="titulo-letras" data-animar="Almacén Papachulo" style="font-weight:900; font-size:16px;">Almacén Papachulo</div>
+        <div style="font-weight:900; font-size:16px;">Almacén <span style="color:#ef4444;">Papachulo</span></div>
         <div style="font-size:11px; color:#d4d4d8; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Ubicado: Patriota José Miguel Carrera 604, Colina</div>
       </div>
       <button type="button" class="btn btn-sm btn-rojo" onclick="abrirCarrito()">Carrito (<span id="cartCount">0</span>)</button>
@@ -354,4 +328,22 @@
     function rolActual() { return (usuario && usuario.rol) ? usuario.rol : 'Comprador'; }
     function actualizarRoles() {
       const r = rolActual();
-      document.getEleme
+      document.getElementById('drawerRol').textContent = r;
+      document.getElementById('btnDelivery').classList.toggle('oculto', !(r === 'Delivery' || r === 'Owner'));
+      document.getElementById('btnAdmin').classList.toggle('oculto', r !== 'Owner');
+    }
+
+    function entrarCatalogo() { actualizarRoles(); ir('catalogo'); cargarProductos(); }
+    function cerrarSesion() { usuario = null; try { localStorage.removeItem('papachulo_user'); } catch (_) {} actualizarRoles(); ir('bienvenida'); }
+
+    function estaAbierto() { const h = new Date().getHours(); return h >= 10 && h < 22; }
+    function actualizarHorario() {
+      const ab = estaAbierto();
+      document.getElementById('estadoDot').className = 'dot-estado ' + (ab ? 'dot-abierto' : 'dot-cerrado');
+      document.getElementById('estadoTexto').textContent = ab ? 'ABIERTO' : 'CERRADO';
+      document.getElementById('avisoCerrado').classList.toggle('oculto', ab);
+      document.getElementById('btnConfirmar').disabled = !ab;
+    }
+
+    async function sbFetch(path, opts = {}) {
+      const r = await fetch(SB_URL + '/rest/v1/' + pa
