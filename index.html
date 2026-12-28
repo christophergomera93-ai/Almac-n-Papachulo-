@@ -3,127 +3,143 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Almacén Papachulo | Colina</title>
+  <title>Almacén Papachulo · Colina</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet" />
   <style>
-    * { box-sizing: border-box; -webkit-tap-highlight-color: rgba(220,38,38,.25); }
-    html, body { margin: 0; padding: 0; background: #09090b; color: #fff; font-family: system-ui,-apple-system,sans-serif; overflow-x: hidden; }
-    .oculto { display: none !important; }
+    :root { --bg:#09090b; --card:#141417; --line:#27272a; --red:#dc2626; --mut:#a1a1aa; }
+    * { box-sizing:border-box; -webkit-tap-highlight-color:rgba(220,38,38,.25); }
+    html,body { margin:0; padding:0; background:var(--bg); color:#fff; font-family:'Plus Jakarta Sans',system-ui,sans-serif; overflow-x:hidden; }
+    .oculto { display:none !important; }
     @keyframes subir { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
-    @keyframes flotar { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
-    @keyframes pulso { 0%,100%{opacity:1} 50%{opacity:.45} }
-    .anim { animation: subir .25s ease-out; }
-    .flotar { animation: flotar 3.2s ease-in-out infinite; }
-    .dot { width:9px; height:9px; border-radius:999px; display:inline-block; animation: pulso 1.6s infinite; }
-    .on { background:#22c55e; } .off { background:#ef4444; }
-    .top { position:sticky; top:0; z-index:40; background:#09090b; border-bottom:1.5px solid #dc2626; padding:12px 14px; }
+    @keyframes girar { to{transform:rotate(360deg)} }
+    @keyframes destello { 0%{box-shadow:0 0 0 0 rgba(220,38,38,.55)} 100%{box-shadow:0 0 0 14px rgba(220,38,38,0)} }
+    .anim { animation:subir .24s ease-out; }
+    .flash { animation:destello .7s ease-out; }
+    .spin { width:15px; height:15px; border:2px solid rgba(255,255,255,.35); border-top-color:#fff; border-radius:999px; display:inline-block; animation:girar .7s linear infinite; }
+    .marca { font-family:'Bebas Neue','Plus Jakarta Sans',sans-serif; letter-spacing:1.5px; line-height:.98; }
+    .top { position:sticky; top:0; z-index:40; background:rgba(9,9,11,.94); backdrop-filter:blur(10px); border-bottom:1.5px solid var(--red); padding:12px 14px; }
     .fila { display:flex; align-items:center; gap:8px; }
-    .wrap { max-width:960px; margin:0 auto; padding:14px 14px 120px; }
-    .hero { border-radius:20px; padding:16px; background:linear-gradient(150deg,#7f1d1d,#141417 65%); border:1px solid #dc2626; margin-bottom:14px; }
-    .cats { display:flex; gap:8px; overflow-x:auto; padding:10px 14px; background:#0d0d10; border-bottom:1px solid #27272a; }
-    .chip { flex:0 0 auto; padding:7px 14px; border-radius:999px; background:#18181b; border:1px solid #3f3f46; color:#e4e4e7; font-size:12px; font-weight:700; cursor:pointer; }
-    .chip.on { background:#dc2626; border-color:#dc2626; color:#fff; }
+    .wrap { max-width:960px; margin:0 auto; padding:14px 14px 118px; }
+    .centro { min-height:calc(100dvh - 64px); display:flex; flex-direction:column; justify-content:center; max-width:440px; margin:0 auto; padding:20px 16px; }
+    .panel { background:var(--card); border:1px solid var(--line); border-radius:20px; padding:18px; }
+    .banner { border-radius:20px; padding:16px; background:linear-gradient(155deg,#7f1d1d,#141417 68%); border:1px solid var(--red); margin-bottom:14px; }
+    .cats { display:flex; gap:8px; overflow-x:auto; padding:10px 14px; background:#0d0d10; border-bottom:1px solid var(--line); }
+    .chip { flex:0 0 auto; padding:7px 14px; border-radius:999px; background:#18181b; border:1px solid #3f3f46; color:#e4e4e7; font-size:12px; font-weight:800; cursor:pointer; }
+    .chip.on { background:var(--red); border-color:var(--red); color:#fff; }
     .grid { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; }
     @media(min-width:768px){ .grid{grid-template-columns:repeat(4,1fr);} }
-    .card { background:#141417; border:1px solid #27272a; border-radius:16px; overflow:hidden; display:flex; flex-direction:column; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:16px; overflow:hidden; display:flex; flex-direction:column; }
     .card img { width:100%; height:132px; object-fit:cover; background:#18181b; cursor:pointer; }
     .card-b { padding:10px; display:flex; flex-direction:column; flex:1; gap:6px; }
-    .btn { width:100%; padding:13px; border-radius:12px; border:0; font-weight:800; font-size:14px; cursor:pointer; }
-    .btn-r { background:#dc2626; color:#fff; }
+    .btn { width:100%; padding:13px; border-radius:12px; border:0; font-weight:800; font-size:14px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:8px; text-decoration:none; }
+    .btn-r { background:var(--red); color:#fff; }
     .btn-w { background:#fff; color:#09090b; }
     .btn-y { background:#f59e0b; color:#09090b; }
     .btn-d { background:#18181b; color:#fff; border:1px solid #3f3f46; }
-    .plus { width:36px; height:36px; border-radius:999px; border:0; background:#dc2626; color:#fff; font-size:20px; font-weight:900; cursor:pointer; }
+    .plus { width:36px; height:36px; border-radius:999px; border:0; background:var(--red); color:#fff; font-size:20px; font-weight:900; cursor:pointer; }
+    .qty-btn { width:30px; height:30px; border-radius:9px; border:1px solid #3f3f46; background:#18181b; color:#fff; font-weight:900; cursor:pointer; }
     .inp,.sel { width:100%; padding:12px; border-radius:12px; border:1px solid #3f3f46; background:#18181b; color:#fff; font-size:14px; margin-bottom:10px; }
-    .item { display:flex; justify-content:space-between; align-items:center; padding:14px; background:#141417; border:1px solid #27272a; border-radius:14px; margin-bottom:8px; cursor:pointer; }
+    .item { display:flex; justify-content:space-between; align-items:center; padding:14px; background:var(--card); border:1px solid var(--line); border-radius:14px; margin-bottom:8px; cursor:pointer; }
     .badge { display:inline-block; padding:3px 9px; border-radius:999px; font-size:11px; font-weight:800; background:#27272a; border:1px solid #52525b; }
     .badge.owner { background:#450a0a; border-color:#ef4444; color:#fecaca; }
     .badge.del { background:#172554; border-color:#3b82f6; color:#bfdbfe; }
-    .nav { position:fixed; left:0; right:0; bottom:0; z-index:45; background:#09090b; border-top:2px solid #dc2626; display:grid; grid-template-columns:repeat(4,1fr); padding:8px 8px 14px; min-height:80px; }
-    .nav button { background:none; border:0; color:#a1a1aa; font-size:12px; font-weight:800; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; border-radius:12px; cursor:pointer; }
-    .nav button span:first-child { font-size:23px; line-height:1; }
+    .tabs { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px; }
+    .tab { padding:11px; border-radius:12px; border:1px solid #3f3f46; background:#18181b; color:#d4d4d8; font-weight:800; cursor:pointer; }
+    .tab.on { background:var(--red); border-color:var(--red); color:#fff; }
+    .nav { position:fixed; left:0; right:0; bottom:0; z-index:45; background:#09090b; border-top:2px solid var(--red); display:grid; grid-template-columns:repeat(4,1fr); padding:8px 8px 14px; min-height:80px; }
+    .nav button { background:none; border:0; color:var(--mut); font-size:12px; font-weight:800; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; border-radius:12px; cursor:pointer; }
+    .nav button span:first-child { font-size:22px; line-height:1; }
     .nav button.on { color:#fff; background:rgba(220,38,38,.22); border:1px solid rgba(220,38,38,.55); }
     .pasos { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-top:10px; font-size:11px; text-align:center; }
-    .paso { padding:6px 4px; border-radius:8px; background:#18181b; color:#a1a1aa; }
+    .paso { padding:6px 4px; border-radius:8px; background:#18181b; color:var(--mut); }
     .paso.ok { background:#450a0a; color:#fecaca; font-weight:800; }
-    .otp-box { position:fixed; top:64px; left:12px; right:12px; max-width:420px; margin:0 auto; z-index:85; background:#111827; border:2px solid #22c55e; border-radius:16px; padding:14px; }
-    .toast { position:fixed; left:50%; bottom:100px; transform:translateX(-50%); z-index:90; background:#18181b; border:1px solid #dc2626; color:#fff; padding:10px 16px; border-radius:999px; font-size:13px; font-weight:700; }
+    .otp-note { background:#0d1f17; border:1px solid #22c55e; border-radius:14px; padding:12px; margin-bottom:14px; }
+    .toast { position:fixed; left:50%; bottom:98px; transform:translateX(-50%); z-index:90; background:#18181b; border:1px solid var(--red); color:#fff; padding:10px 16px; border-radius:999px; font-size:13px; font-weight:700; white-space:nowrap; }
   </style>
 </head>
 <body>
   <div id="toast" class="toast oculto"></div>
 
-  <div id="otpBox" class="otp-box oculto anim">
-    <div class="fila" style="justify-content:space-between;">
-      <strong style="color:#4ade80;font-size:13px;">🤖 ALMACÉN PAPACHULO</strong>
-      <button type="button" onclick="cerrarOTP()" style="background:none;border:0;color:#fff;font-weight:900;cursor:pointer;">✕</button>
-    </div>
-    <div style="margin:8px 0;padding:8px;border-radius:10px;background:#09090b;border:1px dashed #22c55e;text-align:center;">
-      <span style="font-size:11px;color:#9ca3af;display:block;">Tu código de verificación:</span>
-      <strong id="otpCodigo" style="font-size:22px;letter-spacing:6px;color:#4ade80;">------</strong>
-    </div>
-    <div class="fila">
-      <button type="button" class="btn btn-r" style="padding:9px;font-size:12px;" onclick="usarOTP()">Usar código</button>
-      <a id="otpWA" target="_blank" rel="noopener noreferrer" class="btn btn-w" style="padding:9px;font-size:12px;text-align:center;text-decoration:none;">Abrir WA</a>
-    </div>
-  </div>
-
   <!-- BIENVENIDA -->
   <section id="v-bienvenida" class="anim">
-    <div class="top"><div class="fila" style="justify-content:space-between;">
-      <strong>ALMACÉN PAPACHULO</strong>
-      <span style="font-size:12px;color:#fca5a5;"><span id="dot1" class="dot on"></span> <span id="txt1">ABIERTO</span></span>
-    </div></div>
-    <div style="max-width:460px;margin:0 auto;padding:20px 16px;text-align:center;">
-      <div class="hero flotar">
-        <img id="fotoPortada" src="https://images.unsplash.com/photo-1604719312566-8912e9227c6a?w=900&q=80" alt="Almacén Papachulo" style="width:100%;height:190px;object-fit:cover;border-radius:14px;margin-bottom:10px;" />
-        <div style="font-size:20px;font-weight:900;">Colina · 10:00–22:00</div>
-        <div style="font-size:12px;color:#fecaca;">Cobro automático · Sin reembolso</div>
+    <div class="centro">
+      <div class="banner" style="text-align:center;">
+        <div style="font-size:11px;font-weight:800;letter-spacing:2px;color:#fca5a5;">ENTREGA A TODA COLINA</div>
+        <div class="marca" style="font-size:46px;margin:4px 0;">ALMACÉN PAPACHULO</div>
+        <div style="font-size:12px;color:#e4e4e7;">10:00 AM – 10:00 PM · Chile <b id="relojBienvenida">--:--</b> · <span id="estadoBienvenida">ABIERTO</span></div>
       </div>
-      <button type="button" class="btn btn-r" style="margin-bottom:10px;" onclick="ir('registro')">Crear cuenta</button>
-      <button type="button" class="btn btn-w" style="margin-bottom:10px;" onclick="ir('login')">Iniciar sesión</button>
-      <button type="button" class="btn btn-d" onclick="entrarInvitado()">Entrar como invitado</button>
+      <div class="panel">
+        <button type="button" class="btn btn-r" style="margin-bottom:10px;" onclick="ir('registro')">Crear cuenta</button>
+        <button type="button" class="btn btn-w" style="margin-bottom:10px;" onclick="ir('login')">Iniciar sesión</button>
+        <button type="button" class="btn btn-d" onclick="entrarInvitado()">Entrar como invitado</button>
+      </div>
     </div>
   </section>
 
-  <!-- REGISTRO -->
+  <!-- REGISTRO CENTRADO + OTP NO SOLAPADO -->
   <section id="v-registro" class="oculto anim">
     <div class="top"><div class="fila" style="justify-content:space-between;">
       <button type="button" class="btn btn-d" style="width:auto;padding:7px 12px;" onclick="ir('bienvenida')">←</button>
-      <strong>Registro · Paso <span id="lblPaso">1</span>/2</strong><span></span>
+      <strong class="marca" style="font-size:24px;">Registro · Paso <span id="lblPaso">1</span>/2</strong><span></span>
     </div></div>
-    <div style="max-width:460px;margin:0 auto;padding:16px;">
-      <div id="paso1">
-        <input id="regNombre" class="inp" placeholder="Nombre completo" />
-        <input id="regTel" class="inp" placeholder="Celular (ej. 9 9849 8115)" />
-        <input id="regPass" class="inp" type="password" placeholder="Contraseña (mín. 6)" />
-        <button type="button" class="btn btn-w" onclick="generarOTP()">Enviar código</button>
-      </div>
-      <div id="paso2" class="oculto">
-        <input id="regCodigo" class="inp" maxlength="6" placeholder="Código de 6 dígitos" style="letter-spacing:6px;text-align:center;font-weight:900;" />
-        <button type="button" class="btn btn-r" style="margin-bottom:8px;" onclick="confirmarRegistro()">Verificar y entrar</button>
-        <button type="button" class="btn btn-d" onclick="generarOTP()">Reenviar código</button>
+    <div class="centro">
+      <div class="panel">
+        <div id="paso1">
+          <input id="regNombre" class="inp" placeholder="Nombre completo" />
+          <input id="regTel" class="inp" placeholder="Celular (ej. 9 9849 8115)" />
+          <input id="regPass" class="inp" type="password" placeholder="Contraseña (mín. 6)" />
+          <button type="button" class="btn btn-w" onclick="generarOTP()">Enviar código</button>
+        </div>
+        <div id="paso2" class="oculto">
+          <div id="otpAviso" class="otp-note">
+            <div style="font-size:12px;color:#bbf7d0;font-weight:700;">¿Seguro que ese es tu número (<span id="otpTelTxt"></span>)? Si es así, usa este código para entrar:</div>
+            <div class="fila" style="justify-content:space-between;margin-top:8px;">
+              <strong id="otpCodigo" style="font-size:24px;letter-spacing:6px;color:#4ade80;">------</strong>
+              <button type="button" class="btn btn-r" style="width:auto;padding:8px 12px;font-size:12px;" onclick="usarOTP()">Usar código</button>
+            </div>
+            <a id="otpWA" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin-top:8px;font-size:12px;color:#86efac;">Abrir en WhatsApp ↗</a>
+          </div>
+          <label for="regCodigo" style="display:block;font-size:12px;color:#a1a1aa;margin-bottom:6px;">Escribe o pega tu código aquí abajo</label>
+          <input id="regCodigo" class="inp" maxlength="6" placeholder="000000" style="letter-spacing:6px;text-align:center;font-weight:900;" />
+          <button type="button" class="btn btn-r" style="margin-bottom:8px;" onclick="confirmarRegistro()">Verificar y entrar</button>
+          <button type="button" class="btn btn-d" onclick="generarOTP()">Reenviar código</button>
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- LOGIN -->
+  <!-- LOGIN CENTRADO -->
   <section id="v-login" class="oculto anim">
     <div class="top"><div class="fila" style="justify-content:space-between;">
       <button type="button" class="btn btn-d" style="width:auto;padding:7px 12px;" onclick="ir('bienvenida')">←</button>
-      <strong>Iniciar sesión</strong><span></span>
+      <strong class="marca" style="font-size:24px;">Iniciar sesión</strong><span></span>
     </div></div>
-    <form id="formLogin" style="max-width:460px;margin:0 auto;padding:18px;">
-      <input id="loginTel" class="inp" required placeholder="+56 9 1234 5678" />
-      <input id="loginPass" class="inp" type="password" required placeholder="Contraseña" />
-      <button type="submit" class="btn btn-r">Ingresar</button>
-    </form>
+    <div class="centro">
+      <form id="formLogin" class="panel">
+        <input id="loginTel" class="inp" required placeholder="+56 9 1234 5678" />
+        <input id="loginPass" class="inp" type="password" required placeholder="Contraseña" />
+        <button type="submit" class="btn btn-r">Ingresar</button>
+      </form>
+    </div>
   </section>
 
   <!-- CATÁLOGO -->
   <section id="v-catalogo" class="oculto anim">
     <div class="top">
+      <div class="fila" style="justify-content:space-between;margin-bottom:8px;">
+        <div>
+          <div style="font-size:10px;font-weight:800;letter-spacing:1.5px;color:#fca5a5;">ENTREGA A TODA COLINA</div>
+          <div class="marca" style="font-size:28px;">ALMACÉN PAPACHULO</div>
+        </div>
+        <div style="text-align:right;font-size:11px;">
+          <div><b id="relojChile">--:--</b> · <span id="estadoChile" style="font-weight:800;">ABIERTO</span></div>
+          <div style="color:#a1a1aa;">10:00 AM – 10:00 PM</div>
+        </div>
+      </div>
       <div class="fila">
-        <input id="buscar" class="inp" style="margin:0;flex:1;" placeholder="Buscar..." />
+        <input id="buscar" class="inp" style="margin:0;flex:1;" placeholder="Buscar en el almacén..." />
         <button type="button" class="btn btn-r" style="width:auto;padding:10px 12px;" onclick="ir('carrito')">🛒 <span id="lblCart">0</span></button>
       </div>
     </div>
@@ -132,20 +148,15 @@
     </div>
     <div id="chipsCat" class="cats"></div>
     <div class="wrap">
-      <div class="hero">
-        <div style="font-size:12px;color:#fca5a5;font-weight:800;">COLINA · 18 KM GPS</div>
-        <div style="font-size:19px;font-weight:900;">Almacén Papachulo</div>
-        <div style="font-size:12px;color:#e4e4e7;">Reserva activa: <b id="lblTimer">15:00</b> · <span id="lblEstado">ABIERTO</span></div>
-      </div>
       <div id="gridProd" class="grid"></div>
     </div>
   </section>
 
-  <!-- DETALLE (TIPO AMAZON) -->
+  <!-- DETALLE -->
   <section id="v-producto" class="oculto anim">
     <div class="top"><div class="fila" style="justify-content:space-between;">
       <button type="button" class="btn btn-d" style="width:auto;padding:7px 12px;" onclick="ir('catalogo')">←</button>
-      <strong>Detalle</strong>
+      <strong class="marca" style="font-size:24px;">Detalle</strong>
       <button type="button" class="btn btn-r" style="width:auto;padding:7px 12px;" onclick="ir('carrito')">🛒 <span id="lblCartDet">0</span></button>
     </div></div>
     <div class="wrap" style="max-width:540px;">
@@ -161,75 +172,100 @@
     </div>
   </section>
 
-  <!-- CARRITO (VISTA PROPIA) -->
+  <!-- CARRITO DETALLADO + AGREGAR TARJETA -->
   <section id="v-carrito" class="oculto anim">
     <div class="top"><div class="fila" style="justify-content:space-between;">
       <button type="button" class="btn btn-d" style="width:auto;padding:7px 12px;" onclick="ir('catalogo')">←</button>
-      <strong>Carrito (<span id="lblTimerCart">15:00</span>)</strong><span></span>
+      <strong class="marca" style="font-size:24px;">Carrito · <span id="lblTimerCart">15:00</span></strong><span></span>
     </div></div>
-    <div class="wrap" style="max-width:560px;">
-      <div class="card" style="padding:14px;margin-bottom:12px;">
-        <div id="itemsCarrito"></div>
-        <div style="font-size:18px;font-weight:900;margin-top:10px;">Total: <span id="lblTotal" style="color:#ef4444;">$0 CLP</span></div>
+    <div class="wrap" style="max-width:580px;">
+      <div id="itemsCarrito" style="margin-bottom:12px;"></div>
+      <div class="panel" style="margin-bottom:12px;">
+        <div class="fila" style="justify-content:space-between;font-size:14px;color:#d4d4d8;"><span>Productos</span><span id="lblSub">$0 CLP</span></div>
+        <div class="fila" style="justify-content:space-between;font-size:14px;color:#d4d4d8;margin-top:6px;"><span>Entrega Colina (≤18 km)</span><span style="color:#4ade80;">Incluida</span></div>
+        <div class="fila" style="justify-content:space-between;font-size:19px;font-weight:900;margin-top:10px;padding-top:10px;border-top:1px solid #27272a;"><span>Total</span><span id="lblTotal" style="color:#ef4444;">$0 CLP</span></div>
       </div>
-      <form id="formPedido" class="card" style="padding:14px;">
-        <input id="cliNombre" class="inp" required placeholder="Nombre" />
+
+      <form id="formPedido" class="panel">
+        <input id="cliNombre" class="inp" required placeholder="Nombre completo" />
         <input id="cliTel" class="inp" required placeholder="Teléfono" />
         <button type="button" class="btn btn-w" style="margin-bottom:8px;" onclick="usarGPS()">Validar GPS Colina</button>
         <input id="cliDir" class="inp" required readonly placeholder="GPS validado" />
+
+        <div class="fila" style="justify-content:space-between;margin-bottom:6px;">
+          <span style="font-size:12px;font-weight:800;color:#d4d4d8;">Método de pago</span>
+          <button type="button" class="btn btn-d" style="width:auto;padding:6px 10px;font-size:12px;" onclick="toggleCardCheckout()">+ Agregar tarjeta</button>
+        </div>
         <select id="selTarjeta" class="sel"></select>
+
+        <div id="boxCardCheckout" class="oculto" style="background:#0f0f13;border:1px solid #3f3f46;border-radius:14px;padding:12px;margin-bottom:12px;">
+          <input id="ckNum" class="inp" inputmode="numeric" maxlength="19" placeholder="Número de tarjeta válida" />
+          <div class="fila">
+            <input id="ckExp" class="inp" maxlength="5" placeholder="MM/AA" />
+            <input id="ckCvv" class="inp" type="password" maxlength="4" placeholder="CVV" />
+          </div>
+          <input id="ckTitular" class="inp" placeholder="Nombre del titular" />
+          <button type="button" class="btn btn-y" onclick="guardarTarjetaCheckout()">Guardar y usar tarjeta</button>
+        </div>
+
         <button id="btnConfirmar" type="submit" class="btn btn-r">Pagar ahora</button>
       </form>
     </div>
   </section>
 
-  <!-- PEDIDOS -->
+  <!-- PEDIDOS (PENDIENTES / ENTREGADOS + ANIMACIÓN ACTUALIZANDO) -->
   <section id="v-pedidos" class="oculto anim">
     <div class="top"><div class="fila" style="justify-content:space-between;">
-      <strong>Pedidos</strong>
-      <button type="button" class="btn btn-d" style="width:auto;padding:7px 12px;" onclick="cargarPedidos()">Actualizar</button>
+      <strong class="marca" style="font-size:24px;">Pedidos</strong>
+      <button id="btnActualizarPedidos" type="button" class="btn btn-d" style="width:auto;padding:7px 12px;" onclick="cargarPedidos(true)">Actualizar</button>
     </div></div>
-    <div id="listaPedidos" class="wrap"></div>
+    <div class="wrap" style="max-width:640px;">
+      <div class="tabs">
+        <button id="tabPend" type="button" class="tab on" onclick="setTabPedidos('pendientes')">Pendientes</button>
+        <button id="tabEnt" type="button" class="tab" onclick="setTabPedidos('entregados')">Entregados</button>
+      </div>
+      <div id="listaPedidos"></div>
+    </div>
   </section>
 
   <!-- PERFIL + BILLETERA + ADM -->
   <section id="v-cuenta" class="oculto anim">
     <div class="top"><div class="fila" style="justify-content:space-between;">
-      <strong>Perfil</strong>
+      <strong class="marca" style="font-size:24px;">Perfil</strong>
       <button type="button" class="btn btn-r" style="width:auto;padding:7px 12px;" onclick="cerrarSesion()">Salir</button>
     </div></div>
     <div class="wrap" style="max-width:580px;">
-      <div class="card" style="padding:16px;margin-bottom:12px;">
+      <div class="panel" style="margin-bottom:12px;">
         <div class="fila" style="justify-content:space-between;">
           <div><div id="lblUser" style="font-size:18px;font-weight:900;">Invitado</div><div id="lblTelUser" style="font-size:12px;color:#a1a1aa;"></div></div>
-          <span id="badgeRol" class="badge">Comprador</span>
+          <span id="badgeRol" class="badge">Cliente</span>
         </div>
       </div>
       <div class="item" onclick="ir('billetera')"><div><b>💳 Billetera</b><div id="resumenCards" style="font-size:12px;color:#a1a1aa;">Ver o agregar tarjetas</div></div><span>›</span></div>
       <div class="item" onclick="toggleClave()"><div><b>🔐 Cambiar clave</b><div style="font-size:12px;color:#a1a1aa;">Actualizar contraseña</div></div><span>›</span></div>
-      <div id="boxClave" class="card oculto" style="padding:14px;margin-bottom:12px;">
+      <div id="boxClave" class="panel oculto" style="margin-bottom:12px;">
         <input id="nuevaClave" class="inp" type="password" placeholder="Nueva contraseña (mín. 6)" />
         <button type="button" class="btn btn-w" onclick="guardarClave()">Guardar</button>
       </div>
       <button type="button" class="btn btn-d" style="margin-bottom:12px;" onclick="pedirADM()">Acceso ADM</button>
       <div id="panelADM" class="oculto">
-        <div class="card" style="padding:14px;margin-bottom:12px;">
+        <div class="panel" style="margin-bottom:12px;">
           <h3 style="margin:0 0 8px;">Roles</h3>
           <div id="listaRoles"></div>
         </div>
         <div id="bloqueOwner" class="oculto">
-          <div class="card" style="padding:14px;margin-bottom:12px;">
+          <div class="panel" style="margin-bottom:12px;">
             <input id="motivoCierre" class="inp" placeholder="Motivo cierre emergencia" />
             <button type="button" class="btn btn-w" onclick="toggleCierre()">Activar / Desactivar cierre</button>
           </div>
-          <form id="formProd" class="card" style="padding:14px;margin-bottom:12px;">
+          <form id="formProd" class="panel" style="margin-bottom:12px;">
             <input id="pNombre" class="inp" required placeholder="Nombre producto o anuncio" />
             <select id="pCat" class="sel"><option>Alimentos</option><option>Bebidas</option><option>Aseo</option><option>Oficios</option><option>Otros</option></select>
             <input id="pPrecio" class="inp" type="number" min="0" required placeholder="Precio CLP" />
             <input id="pFoto" class="inp" type="url" placeholder="URL imagen (opcional)" />
             <button type="submit" class="btn btn-r">Publicar</button>
           </form>
-          <div class="card" style="padding:14px;"><div id="listaAudit" style="font-size:12px;max-height:200px;overflow-y:auto;"></div></div>
+          <div class="panel"><div id="listaAudit" style="font-size:12px;max-height:200px;overflow-y:auto;"></div></div>
         </div>
       </div>
     </div>
@@ -239,11 +275,11 @@
   <section id="v-billetera" class="oculto anim">
     <div class="top"><div class="fila" style="justify-content:space-between;">
       <button type="button" class="btn btn-d" style="width:auto;padding:7px 12px;" onclick="ir('cuenta')">←</button>
-      <strong>Billetera</strong><span></span>
+      <strong class="marca" style="font-size:24px;">Billetera</strong><span></span>
     </div></div>
     <div class="wrap" style="max-width:520px;">
-      <div class="card" style="padding:14px;margin-bottom:12px;"><div id="listaBilletera"></div></div>
-      <form id="formTarjeta" class="card" style="padding:14px;">
+      <div class="panel" style="margin-bottom:12px;"><div id="listaBilletera"></div></div>
+      <form id="formTarjeta" class="panel">
         <input id="tNum" class="inp" inputmode="numeric" maxlength="19" required placeholder="0000 0000 0000 0000" />
         <div class="fila">
           <input id="tExp" class="inp" maxlength="5" required placeholder="MM/AA" />
@@ -267,9 +303,10 @@
     const ALMACEN_LAT = -33.191010, ALMACEN_LNG = -70.671602, MAX_KM = 18;
     const CATS = ['Todas','Alimentos','Bebidas','Aseo','Oficios','Otros'];
     const ALIAS = { chela:'cerveza', chelas:'cerveza', birra:'cerveza', confort:'papel higienico', copete:'bebida' };
+    const RESET_KEY = 'papachulo_pedidos_reset_v1';
 
     let productos = [], carrito = [], pedidos = [], clientes = [], auditLog = [], usuario = null;
-    let prodActual = null, catActiva = 'Todas', botWA = '56998498115', codigoOTP = '';
+    let prodActual = null, catActiva = 'Todas', tabPedidos = 'pendientes', codigoOTP = '';
     let coords = { lat:null, lng:null, km:null }, segs = 900;
     let cierre = { activo:false, motivo:'Cerrado temporalmente' };
     let admOK = false, fallos = 0;
@@ -277,10 +314,17 @@
     const fmtCLP = n => '$' + Number(n || 0).toLocaleString('es-CL') + ' CLP';
     const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
     const dig = s => String(s || '').replace(/\D+/g, '');
+    const normTel = s => {
+      const d = dig(s);
+      if (!d) return '';
+      return d.startsWith('56') ? '+' + d : '+56' + d;
+    };
 
     function luhn(num) {
       const d = dig(num);
       if (d.length < 13 || d.length > 19) return false;
+      if (/^(\d)\1+$/.test(d)) return false;
+      if (d.startsWith('123456') || d.startsWith('000000')) return false;
       let s = 0, alt = false;
       for (let i = d.length - 1; i >= 0; i--) {
         let n = Number(d[i]);
@@ -297,6 +341,17 @@
       return mes >= 1 && mes <= 12 && new Date(anio, mes, 0, 23, 59, 59) >= new Date();
     }
 
+    function validarTarjetaInput(num, exp, cvv, titular) {
+      if (!luhn(num)) return { ok:false, msg:'Número de tarjeta no válido.' };
+      if (!expValida(exp)) return { ok:false, msg:'Fecha MM/AA inválida o vencida.' };
+      const c = dig(cvv);
+      if (c.length < 3 || c.length > 4 || /^(\d)\1+$/.test(c)) return { ok:false, msg:'CVV inválido.' };
+      if (String(titular || '').trim().length < 3) return { ok:false, msg:'Ingresa el titular.' };
+      const d = dig(num), ult4 = d.slice(-4);
+      const marca = d.startsWith('4') ? 'Visa' : (d.startsWith('5') ? 'Mastercard' : 'Tarjeta');
+      return { ok:true, card:{ marca, ult4, exp:exp.trim(), titular:titular.trim(), token:'tok_' + ult4 + '_' + Date.now().toString(36) } };
+    }
+
     function toast(m) {
       const t = document.getElementById('toast');
       t.textContent = m; t.classList.remove('oculto');
@@ -304,23 +359,34 @@
     }
 
     function logAudit(ev) {
-      auditLog.unshift({ ts: new Date().toLocaleString('es-CL'), actor: usuario?.nombre || 'Invitado', rol: usuario?.rol || 'Comprador', ev });
+      auditLog.unshift({ ts: new Date().toLocaleString('es-CL', { timeZone:'America/Santiago' }), actor: usuario?.nombre || 'Invitado', rol: usuario?.rol || 'Cliente', ev });
       auditLog = auditLog.slice(0, 150);
       localStorage.setItem('papachulo_audit', JSON.stringify(auditLog));
       renderAudit();
     }
 
-    function abierto() { const h = new Date().getHours(); return !cierre.activo && h >= 10 && h < 22; }
+    function infoChile() {
+      const now = new Date();
+      const parts = new Intl.DateTimeFormat('es-CL', { timeZone:'America/Santiago', hour:'2-digit', minute:'2-digit', hour12:false }).formatToParts(now);
+      const hh = Number(parts.find(p => p.type === 'hour')?.value || 0);
+      const mm = parts.find(p => p.type === 'minute')?.value || '00';
+      const abiertoHora = hh >= 10 && hh < 22;
+      return { hora:`${String(hh).padStart(2,'0')}:${mm}`, abierto: !cierre.activo && abiertoHora };
+    }
+
     function syncEstado() {
-      const ab = abierto();
-      const d1 = document.getElementById('dot1'), t1 = document.getElementById('txt1'), le = document.getElementById('lblEstado');
-      if (d1) d1.className = 'dot ' + (ab ? 'on' : 'off');
-      if (t1) t1.textContent = ab ? 'ABIERTO' : 'CERRADO';
-      if (le) { le.textContent = ab ? 'ABIERTO' : 'CERRADO'; le.style.color = ab ? '#4ade80' : '#f87171'; }
+      const { hora, abierto: ab } = infoChile();
+      ['relojBienvenida','relojChile'].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = hora; });
+      ['estadoBienvenida','estadoChile'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) { el.textContent = ab ? 'ABIERTO' : 'CERRADO'; el.style.color = ab ? '#4ade80' : '#f87171'; }
+      });
       document.getElementById('cierreBanner')?.classList.toggle('oculto', ab);
       const mc = document.getElementById('lblMotivoCierre'); if (mc) mc.textContent = cierre.motivo;
       const b = document.getElementById('btnConfirmar'); if (b) { b.disabled = !ab; b.style.opacity = ab ? '1' : '.5'; }
     }
+
+    setInterval(syncEstado, 15000);
 
     function ir(v) {
       ['bienvenida','registro','login','catalogo','producto','carrito','pedidos','cuenta','billetera'].forEach(id => {
@@ -332,7 +398,7 @@
       document.querySelectorAll('#navBot button').forEach(b => b.classList.toggle('on', b.dataset.v === activeNav));
       if (v === 'catalogo') { syncEstado(); cargarProductos(); }
       if (v === 'carrito') { syncEstado(); cargarCards(); rellenarCliente(); renderCarrito(); }
-      if (v === 'pedidos') cargarPedidos();
+      if (v === 'pedidos') cargarPedidos(false);
       if (v === 'cuenta') actualizarCuenta();
       if (v === 'billetera') renderBilletera();
       window.scrollTo(0, 0);
@@ -341,7 +407,7 @@
     function pintarTimer() {
       const m = String(Math.floor(segs / 60)).padStart(2, '0');
       const s = String(segs % 60).padStart(2, '0');
-      ['lblTimer','lblTimerCart'].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = `${m}:${s}`; });
+      const el = document.getElementById('lblTimerCart'); if (el) el.textContent = `${m}:${s}`;
     }
 
     setInterval(() => {
@@ -352,20 +418,20 @@
     }, 1000);
 
     function generarOTP() {
-      const tel = dig(document.getElementById('regTel').value);
-      if (tel.length < 8) return toast('Ingresa un celular válido.');
+      const raw = dig(document.getElementById('regTel').value);
+      if (raw.length < 8) return toast('Ingresa un celular válido.');
       codigoOTP = String(Math.floor(100000 + Math.random() * 900000));
-      const wa = tel.startsWith('56') ? tel : '56' + tel;
+      const telNorm = normTel(raw);
+      const wa = telNorm.replace(/\D+/g, '');
       document.getElementById('paso1').classList.add('oculto');
       document.getElementById('paso2').classList.remove('oculto');
       document.getElementById('lblPaso').textContent = '2';
+      document.getElementById('otpTelTxt').textContent = telNorm;
       document.getElementById('otpCodigo').textContent = codigoOTP;
       document.getElementById('otpWA').href = `https://wa.me/${wa}?text=${encodeURIComponent('ALMACÉN PAPACHULO · Código: ' + codigoOTP)}`;
-      document.getElementById('otpBox').classList.remove('oculto');
-      toast('Código listo: ' + codigoOTP);
+      toast('Código generado: ' + codigoOTP);
     }
     function usarOTP() { document.getElementById('regCodigo').value = codigoOTP; toast('Código pegado'); }
-    function cerrarOTP() { document.getElementById('otpBox').classList.add('oculto'); }
   </script>
   <script>
     async function sbFetch(path, opts = {}) {
@@ -378,16 +444,23 @@
     }
 
     function setUser(u) {
-      usuario = u;
-      if (u) localStorage.setItem('papachulo_user', JSON.stringify(u));
-      else localStorage.removeItem('papachulo_user');
+      if (!u) { usuario = null; localStorage.removeItem('papachulo_user'); return; }
+      const rol = u.rol === 'Comprador' ? 'Cliente' : (u.rol || 'Cliente');
+      usuario = { ...u, telefono: normTel(u.telefono) || u.telefono || '', rol };
+      localStorage.setItem('papachulo_user', JSON.stringify(usuario));
     }
 
     async function syncUser() {
-      if (!usuario?.telefono) return;
+      if (!usuario) return;
       try {
-        const rows = await sbFetch(`clientes?telefono=eq.${encodeURIComponent(usuario.telefono)}&limit=1`);
-        if (rows?.[0]) setUser({ ...usuario, ...rows[0] });
+        const q = usuario.id
+          ? `clientes?id=eq.${encodeURIComponent(usuario.id)}&limit=1`
+          : `clientes?telefono=eq.${encodeURIComponent(normTel(usuario.telefono))}&limit=1`;
+        const rows = await sbFetch(q);
+        if (rows?.[0]) {
+          const rolBD = rows[0].rol === 'Comprador' ? 'Cliente' : (rows[0].rol || usuario.rol || 'Cliente');
+          setUser({ ...usuario, ...rows[0], rol: rolBD });
+        }
       } catch (_) {}
     }
 
@@ -398,27 +471,27 @@
       const code = dig(document.getElementById('regCodigo').value);
       if (!nombre || raw.length < 8 || password.length < 6) return toast('Completa tus datos.');
       if (!codigoOTP || code !== codigoOTP) return toast('Código incorrecto.');
-      const telefono = raw.startsWith('56') ? '+' + raw : '+56' + raw;
+      const telefono = normTel(raw);
       try {
-        const rows = await sbFetch('clientes', { method: 'POST', body: JSON.stringify({ nombre, telefono, password, rol: 'Comprador' }) });
-        setUser(rows[0] || { nombre, telefono, rol: 'Comprador' });
-      } catch (_) { setUser({ nombre, telefono, rol: 'Comprador' }); }
-      cerrarOTP(); logAudit(`Registro: ${telefono}`); ir('catalogo');
+        const rows = await sbFetch('clientes', { method: 'POST', body: JSON.stringify({ nombre, telefono, password, rol: 'Cliente' }) });
+        setUser(rows[0] || { nombre, telefono, rol: 'Cliente' });
+      } catch (_) { setUser({ nombre, telefono, rol: 'Cliente' }); }
+      logAudit(`Registro: ${telefono}`); ir('catalogo');
     }
 
     document.getElementById('formLogin').addEventListener('submit', async e => {
       e.preventDefault();
-      const tel = document.getElementById('loginTel').value.trim();
+      const tel = normTel(document.getElementById('loginTel').value);
       const pass = document.getElementById('loginPass').value;
       try {
-        const rows = await sbFetch(`clientes?telefono=eq.${encodeURIComponent(tel)}&password=eq.${encodeURIComponent(pass)}`);
+        const rows = await sbFetch(`clientes?telefono=eq.${encodeURIComponent(tel)}&password=eq.${encodeURIComponent(pass)}&limit=1`);
         if (!rows.length) return toast('Datos incorrectos.');
         setUser(rows[0]);
-      } catch (_) { setUser({ nombre: 'Cliente', telefono: tel, rol: 'Comprador' }); }
+      } catch (_) { setUser({ nombre: 'Cliente', telefono: tel, rol: 'Cliente' }); }
       ir('catalogo');
     });
 
-    function entrarInvitado() { setUser({ nombre: 'Invitado', telefono: '', rol: 'Comprador' }); ir('catalogo'); }
+    function entrarInvitado() { setUser({ nombre: 'Invitado', telefono: '', rol: 'Cliente' }); ir('catalogo'); }
     function cerrarSesion() { admOK = false; setUser(null); ir('bienvenida'); }
 
     function fotoDef(cat) {
@@ -479,7 +552,7 @@
       if (!prodActual || Number(prodActual.precio) <= 0) return toast('Solo anuncio.');
       const cant = Number(document.getElementById('detCant').value || 1);
       const ex = carrito.find(x => Number(x.id) === Number(prodActual.id));
-      if (ex) ex.cantidad += cant; else carrito.push({ id: prodActual.id, nombre: prodActual.nombre, precio: prodActual.precio, cantidad: cant });
+      if (ex) ex.cantidad += cant; else carrito.push({ id: prodActual.id, nombre: prodActual.nombre, categoria: prodActual.categoria || 'General', foto: prodActual.foto_url || fotoDef(prodActual.categoria), precio: prodActual.precio, cantidad: cant });
       segs = 900; renderCarrito();
       if (comprarYa) ir('carrito'); else toast('Agregado');
     }
@@ -487,32 +560,68 @@
     function addCart(id) {
       const p = productos.find(x => Number(x.id) === Number(id)); if (!p) return;
       const ex = carrito.find(x => Number(x.id) === Number(id));
-      if (ex) ex.cantidad++; else carrito.push({ id: p.id, nombre: p.nombre, precio: p.precio, cantidad: 1 });
+      if (ex) ex.cantidad++; else carrito.push({ id: p.id, nombre: p.nombre, categoria: p.categoria || 'General', foto: p.foto_url || fotoDef(p.categoria), precio: p.precio, cantidad: 1 });
       segs = 900; renderCarrito(); toast('Agregado');
     }
 
     const getCards = () => JSON.parse(localStorage.getItem('papachulo_cards') || '[]');
-    function cargarCards() {
+    function cargarCards(selectToken = '') {
       const cards = getCards(), sel = document.getElementById('selTarjeta');
       if (!sel) return;
-      sel.innerHTML = cards.length ? cards.map(c => `<option value="${c.token}">${c.marca} •••• ${c.ult4}</option>`).join('') : '<option value="">Agrega tarjeta en Perfil → Billetera</option>';
+      sel.innerHTML = cards.length
+        ? cards.map(c => `<option value="${c.token}" ${c.token === selectToken ? 'selected' : ''}>${c.marca} •••• ${c.ult4}</option>`).join('')
+        : '<option value="">Sin tarjeta válida (usa + Agregar tarjeta)</option>';
     }
     function rellenarCliente() {
       if (!usuario) return;
       document.getElementById('cliNombre').value = usuario.nombre || '';
       document.getElementById('cliTel').value = usuario.telefono || '';
     }
+    function toggleCardCheckout() { document.getElementById('boxCardCheckout').classList.toggle('oculto'); }
+
+    function guardarTarjetaCheckout() {
+      const res = validarTarjetaInput(
+        document.getElementById('ckNum').value,
+        document.getElementById('ckExp').value,
+        document.getElementById('ckCvv').value,
+        document.getElementById('ckTitular').value
+      );
+      if (!res.ok) return toast(res.msg);
+      const cards = getCards(); cards.push(res.card);
+      localStorage.setItem('papachulo_cards', JSON.stringify(cards));
+      ['ckNum','ckExp','ckCvv','ckTitular'].forEach(id => { document.getElementById(id).value = ''; });
+      document.getElementById('boxCardCheckout').classList.add('oculto');
+      cargarCards(res.card.token); toast('Tarjeta válida agregada');
+    }
+
     function renderCarrito() {
       const cant = carrito.reduce((a, b) => a + b.cantidad, 0), tot = carrito.reduce((a, b) => a + b.precio * b.cantidad, 0);
       ['lblCart','lblCartDet'].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = cant; });
+      document.getElementById('lblSub').textContent = fmtCLP(tot);
       document.getElementById('lblTotal').textContent = fmtCLP(tot);
-      document.getElementById('itemsCarrito').innerHTML = carrito.map((i, idx) =>
-        `<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #27272a;font-size:13px;">
-          <span>${i.nombre} x${i.cantidad}</span>
-          <span><b>${fmtCLP(i.precio * i.cantidad)}</b> <button type="button" onclick="quitar(${idx})" style="background:none;border:0;color:#ef4444;font-weight:900;">✕</button></span>
-        </div>`
-      ).join('') || '<p style="color:#a1a1aa;font-size:13px;">Carrito vacío.</p>';
+      document.getElementById('itemsCarrito').innerHTML = carrito.map((i, idx) => `
+        <div class="panel" style="padding:12px;margin-bottom:8px;">
+          <div class="fila" style="align-items:flex-start;gap:12px;">
+            <img src="${i.foto || fotoDef(i.categoria)}" alt="${i.nombre}" style="width:64px;height:64px;border-radius:12px;object-fit:cover;flex:0 0 auto;" />
+            <div style="flex:1;min-width:0;">
+              <div style="font-size:10px;color:#fca5a5;font-weight:800;">${i.categoria || 'General'}</div>
+              <div style="font-size:14px;font-weight:800;">${i.nombre}</div>
+              <div style="font-size:12px;color:#a1a1aa;">Unitario: ${fmtCLP(i.precio)}</div>
+              <div class="fila" style="justify-content:space-between;margin-top:8px;">
+                <div class="fila">
+                  <button type="button" class="qty-btn" onclick="cambiarCant(${idx},-1)">-</button>
+                  <span style="min-width:22px;text-align:center;font-weight:800;">${i.cantidad}</span>
+                  <button type="button" class="qty-btn" onclick="cambiarCant(${idx},1)">+</button>
+                </div>
+                <b style="color:#ef4444;font-size:14px;">${fmtCLP(i.precio * i.cantidad)}</b>
+              </div>
+            </div>
+            <button type="button" onclick="quitar(${idx})" style="background:none;border:0;color:#ef4444;font-weight:900;cursor:pointer;">✕</button>
+          </div>
+        </div>
+      `).join('') || '<div class="panel" style="text-align:center;color:#a1a1aa;font-size:13px;">Tu carrito está vacío.</div>';
     }
+    function cambiarCant(idx, d) { carrito[idx].cantidad += d; if (carrito[idx].cantidad <= 0) carrito.splice(idx, 1); renderCarrito(); }
     function quitar(idx) { carrito.splice(idx, 1); renderCarrito(); }
 
     function renderBilletera() {
@@ -528,14 +637,16 @@
 
     document.getElementById('formTarjeta').addEventListener('submit', e => {
       e.preventDefault();
-      const num = document.getElementById('tNum').value, exp = document.getElementById('tExp').value.trim(), cvv = dig(document.getElementById('tCvv').value), titular = document.getElementById('tTitular').value.trim();
-      if (!luhn(num)) return toast('Tarjeta inválida.');
-      if (!expValida(exp)) return toast('Fecha inválida.');
-      if (cvv.length < 3 || cvv.length > 4) return toast('CVV inválido.');
-      const d = dig(num), ult4 = d.slice(-4), marca = d.startsWith('4') ? 'Visa' : (d.startsWith('5') ? 'Mastercard' : 'Tarjeta');
-      const cards = getCards(); cards.push({ marca, ult4, exp, titular, token: 'tok_' + ult4 + '_' + Date.now().toString(36) });
+      const res = validarTarjetaInput(
+        document.getElementById('tNum').value,
+        document.getElementById('tExp').value,
+        document.getElementById('tCvv').value,
+        document.getElementById('tTitular').value
+      );
+      if (!res.ok) return toast(res.msg);
+      const cards = getCards(); cards.push(res.card);
       localStorage.setItem('papachulo_cards', JSON.stringify(cards));
-      e.target.reset(); renderBilletera(); cargarCards(); toast('Tarjeta guardada');
+      e.target.reset(); renderBilletera(); cargarCards(res.card.token); toast('Tarjeta guardada');
     });
 
     function usarGPS() {
@@ -553,38 +664,96 @@
 
     document.getElementById('formPedido').addEventListener('submit', async e => {
       e.preventDefault();
-      if (!abierto()) return toast('Cerrado.');
+      if (!infoChile().abierto) return toast('Cerrado en Chile.');
       if (!carrito.length) return toast('Carrito vacío.');
       if (coords.km === null) return toast('Valida tu GPS.');
       if (coords.km > MAX_KM) return toast('Fuera de Colina.');
       const token = document.getElementById('selTarjeta').value;
-      if (!token) return toast('Agrega una tarjeta en Billetera.');
+      const card = getCards().find(c => c.token === token);
+      if (!token || !card) return toast('Agrega y selecciona una tarjeta válida.');
       const total = carrito.reduce((a, b) => a + b.precio * b.cantidad, 0);
-      const payload = { cliente_nombre: document.getElementById('cliNombre').value.trim(), telefono: document.getElementById('cliTel').value.trim(), direccion_texto: document.getElementById('cliDir').value.trim(), latitud: coords.lat, longitud: coords.lng, distancia_km: coords.km, tarjeta_token: token, productos_json: carrito, total, estado: 'pagado', paso: 2 };
+      const payload = { cliente_nombre: document.getElementById('cliNombre').value.trim(), telefono: normTel(document.getElementById('cliTel').value), direccion_texto: document.getElementById('cliDir').value.trim(), latitud: coords.lat, longitud: coords.lng, distancia_km: coords.km, tarjeta_token: token, productos_json: carrito, total, estado: 'pagado', paso: 2 };
       try { await sbFetch('pedidos', { method: 'POST', body: JSON.stringify(payload) }); }
       catch (_) { const lp = JSON.parse(localStorage.getItem('papachulo_pedidos') || '[]'); lp.unshift({ id: Date.now(), ...payload }); localStorage.setItem('papachulo_pedidos', JSON.stringify(lp)); }
       carrito = []; segs = 900; renderCarrito(); toast('Pedido pagado'); ir('pedidos');
     });
 
-    async function cargarPedidos() {
-      try { pedidos = await sbFetch('pedidos?order=id.desc'); } catch (_) { pedidos = JSON.parse(localStorage.getItem('papachulo_pedidos') || '[]'); }
-      const esDel = ['Delivery','Owner'].includes(usuario?.rol);
-      document.getElementById('listaPedidos').innerHTML = pedidos.map((p, i) => {
-        const paso = p.paso || 2;
-        return `<div class="card" style="padding:14px;margin-bottom:10px;"><b>#${p.id || ''} · ${p.cliente_nombre}</b><div style="font-size:12px;color:#d4d4d8;">${p.direccion_texto} · <b>${fmtCLP(p.total)}</b></div><div class="pasos"><div class="paso ${paso>=1?'ok':''}">1. Ordenado</div><div class="paso ${paso>=2?'ok':''}">2. Pagado</div><div class="paso ${paso>=3?'ok':''}">3. Reparto</div><div class="paso ${paso>=4?'ok':''}">4. Entregado</div></div>${esDel && paso < 4 ? `<button type="button" class="btn btn-r" style="margin-top:10px;padding:9px;" onclick="entregar(${i})">Marcar entregado</button>` : ''}</div>`;
-      }).join('') || '<p style="color:#a1a1aa;">Sin pedidos.</p>';
+    function setTabPedidos(tab) {
+      tabPedidos = tab;
+      document.getElementById('tabPend').classList.toggle('on', tab === 'pendientes');
+      document.getElementById('tabEnt').classList.toggle('on', tab === 'entregados');
+      pintarPedidos();
     }
-    function entregar(i) { pedidos[i].paso = 4; localStorage.setItem('papachulo_pedidos', JSON.stringify(pedidos)); logAudit(`Entregó #${pedidos[i].id || i}`); cargarPedidos(); }
+
+    async function cargarPedidos(animar = false) {
+      const btn = document.getElementById('btnActualizarPedidos');
+      if (animar && btn) { btn.disabled = true; btn.innerHTML = '<span class="spin"></span> Actualizando...'; }
+      try { pedidos = await sbFetch('pedidos?order=id.desc'); }
+      catch (_) { pedidos = JSON.parse(localStorage.getItem('papachulo_pedidos') || '[]'); }
+      pintarPedidos();
+      if (animar && btn) {
+        btn.disabled = false; btn.textContent = 'Actualizar';
+        document.getElementById('listaPedidos')?.classList.add('flash');
+        setTimeout(() => document.getElementById('listaPedidos')?.classList.remove('flash'), 750);
+        toast('Pedidos actualizados');
+      }
+    }
+
+    function pintarPedidos() {
+      const esStaff = ['Delivery','Owner'].includes(usuario?.rol);
+      const miTel = normTel(usuario?.telefono);
+      const visibles = esStaff ? pedidos : pedidos.filter(p => miTel && normTel(p.telefono) === miTel);
+      const filtrados = visibles.filter(p => tabPedidos === 'entregados' ? (p.paso || 2) >= 4 : (p.paso || 2) < 4);
+      document.getElementById('listaPedidos').innerHTML = filtrados.map(p => {
+        const paso = p.paso || 2;
+        const coord = (p.latitud && p.longitud) ? `${p.latitud},${p.longitud}` : p.direccion_texto;
+        const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(coord)}`;
+        const itemsTxt = Array.isArray(p.productos_json) ? p.productos_json.map(x => `${x.nombre} x${x.cantidad}`).join(', ') : '';
+        return `
+          <div class="panel" style="margin-bottom:10px;">
+            <div class="fila" style="justify-content:space-between;"><b>#${p.id || ''} · ${p.cliente_nombre}</b><b style="color:#ef4444;">${fmtCLP(p.total)}</b></div>
+            <div style="font-size:12px;color:#d4d4d8;margin-top:4px;">${p.direccion_texto}</div>
+            ${itemsTxt ? `<div style="font-size:11px;color:#a1a1aa;margin-top:4px;">${itemsTxt}</div>` : ''}
+            <div class="pasos">
+              <div class="paso ${paso>=1?'ok':''}">1. Ordenado</div>
+              <div class="paso ${paso>=2?'ok':''}">2. Pagado</div>
+              <div class="paso ${paso>=3?'ok':''}">3. Reparto</div>
+              <div class="paso ${paso>=4?'ok':''}">4. Entregado</div>
+            </div>
+            ${esStaff ? `
+              <div class="fila" style="flex-wrap:wrap;margin-top:10px;">
+                <a class="btn btn-w" style="flex:1;min-width:130px;padding:9px;font-size:12px;" href="${mapsUrl}" target="_blank" rel="noopener noreferrer">Ubicar pedido</a>
+                <button type="button" class="btn btn-d" style="flex:1;min-width:130px;padding:9px;font-size:12px;" onclick="copiarUbicacion('${coord.replace(/'/g,'')}')">Copiar ubicación</button>
+                ${paso < 4 ? `<button type="button" class="btn btn-r" style="padding:9px;font-size:12px;" onclick="entregar(${p.id})">Entregado</button>` : ''}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('') || `<div class="panel" style="text-align:center;color:#a1a1aa;font-size:13px;">${esStaff ? `Sin pedidos ${tabPedidos}.` : 'Aún no tienes pedidos registrados.'}</div>`;
+    }
+
+    function copiarUbicacion(txt) {
+      if (navigator.clipboard?.writeText) navigator.clipboard.writeText(txt).then(() => toast('Ubicación copiada')).catch(() => toast(txt));
+      else toast(txt);
+    }
+
+    async function entregar(id) {
+      const p = pedidos.find(x => Number(x.id) === Number(id)); if (!p) return;
+      p.paso = 4; p.estado = 'entregado';
+      if (p.id) { try { await sbFetch(`pedidos?id=eq.${encodeURIComponent(p.id)}`, { method: 'PATCH', body: JSON.stringify({ paso: 4, estado: 'entregado' }) }); } catch (_) {} }
+      localStorage.setItem('papachulo_pedidos', JSON.stringify(pedidos));
+      logAudit(`Entregó pedido #${id}`); pintarPedidos(); toast('Marcado como entregado');
+    }
 
     function toggleClave() { document.getElementById('boxClave').classList.toggle('oculto'); }
     async function guardarClave() {
       const pass = document.getElementById('nuevaClave').value; if (pass.length < 6) return toast('Mín. 6 caracteres.');
-      if (usuario?.telefono) { try { await sbFetch(`clientes?telefono=eq.${encodeURIComponent(usuario.telefono)}`, { method: 'PATCH', body: JSON.stringify({ password: pass }) }); } catch (_) {} }
+      if (usuario?.telefono) { try { await sbFetch(`clientes?telefono=eq.${encodeURIComponent(normTel(usuario.telefono))}`, { method: 'PATCH', body: JSON.stringify({ password: pass }) }); } catch (_) {} }
       document.getElementById('nuevaClave').value = ''; document.getElementById('boxClave').classList.add('oculto'); toast('Clave actualizada');
     }
 
     function actualizarCuenta() {
-      const rol = usuario?.rol || 'Comprador';
+      const rol = usuario?.rol || 'Cliente';
       document.getElementById('lblUser').textContent = usuario?.nombre || 'Invitado';
       document.getElementById('lblTelUser').textContent = usuario?.telefono || '';
       const b = document.getElementById('badgeRol'); b.textContent = rol; b.className = 'badge ' + (rol === 'Owner' ? 'owner' : (rol === 'Delivery' ? 'del' : ''));
@@ -602,7 +771,7 @@
         admOK = true; fallos = 0;
         if (usuario && k === '19052612') {
           setUser({ ...usuario, rol: 'Owner' });
-          if (usuario.telefono) { try { await sbFetch(`clientes?telefono=eq.${encodeURIComponent(usuario.telefono)}`, { method: 'PATCH', body: JSON.stringify({ rol: 'Owner' }) }); } catch (_) {} }
+          if (usuario.telefono) { try { await sbFetch(`clientes?telefono=eq.${encodeURIComponent(normTel(usuario.telefono))}`, { method: 'PATCH', body: JSON.stringify({ rol: 'Owner' }) }); } catch (_) {} }
         }
         logAudit(`Acceso ADM (${k === '19052612' ? 'Owner' : 'ADM'})`); actualizarCuenta(); toast('ADM activo');
       } else { fallos++; logAudit(`Fallo ADM #${fallos}`); toast('Clave incorrecta.'); }
@@ -611,21 +780,26 @@
     async function renderRoles() {
       try { clientes = await sbFetch('clientes?order=id.desc'); } catch (_) { clientes = []; }
       if (!clientes.length && usuario) clientes = [usuario];
-      document.getElementById('listaRoles').innerHTML = clientes.map(c => `
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #27272a;font-size:12px;">
-          <span><b>${c.nombre}</b> · ${c.telefono || ''} <span class="badge">${c.rol || 'Comprador'}</span></span>
-          <select class="sel" style="width:auto;margin:0;padding:6px;" onchange="setRol('${c.telefono}',this.value)">
-            <option ${c.rol==='Comprador'?'selected':''}>Comprador</option>
-            <option ${c.rol==='Delivery'?'selected':''}>Delivery</option>
-            <option ${c.rol==='Owner'?'selected':''}>Owner</option>
-          </select>
-        </div>
-      `).join('');
+      document.getElementById('listaRoles').innerHTML = clientes.map(c => {
+        const rol = c.rol === 'Comprador' ? 'Cliente' : (c.rol || 'Cliente');
+        return `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #27272a;font-size:12px;">
+            <span><b>${c.nombre}</b> · ${normTel(c.telefono)} <span class="badge">${rol}</span></span>
+            <select class="sel" style="width:auto;margin:0;padding:6px;" onchange="setRol('${c.id || ''}','${normTel(c.telefono)}',this.value)">
+              <option ${rol==='Cliente'?'selected':''}>Cliente</option>
+              <option ${rol==='Delivery'?'selected':''}>Delivery</option>
+              <option ${rol==='Owner'?'selected':''}>Owner</option>
+            </select>
+          </div>
+        `;
+      }).join('');
     }
-    async function setRol(tel, rol) {
-      try { await sbFetch(`clientes?telefono=eq.${encodeURIComponent(tel)}`, { method: 'PATCH', body: JSON.stringify({ rol }) }); } catch (_) {}
-      if (usuario?.telefono === tel) setUser({ ...usuario, rol });
-      logAudit(`Rol ${tel} -> ${rol}`); actualizarCuenta(); toast('Rol guardado');
+
+    async function setRol(id, tel, rol) {
+      const filtro = id ? `id=eq.${encodeURIComponent(id)}` : `telefono=eq.${encodeURIComponent(tel)}`;
+      try { await sbFetch(`clientes?${filtro}`, { method: 'PATCH', body: JSON.stringify({ rol }) }); } catch (_) {}
+      if ((id && String(usuario?.id) === String(id)) || (tel && normTel(usuario?.telefono) === tel)) setUser({ ...usuario, rol });
+      logAudit(`Rol ${tel || id} -> ${rol}`); await renderRoles(); actualizarCuenta(); toast('Rol actualizado');
     }
 
     function toggleCierre() {
@@ -634,6 +808,7 @@
       localStorage.setItem('papachulo_cierre', JSON.stringify(cierre));
       logAudit(`Cierre ${cierre.activo ? 'ON' : 'OFF'}`); syncEstado(); toast(cierre.activo ? 'Cerrado' : 'Abierto');
     }
+
     function renderAudit() {
       const box = document.getElementById('listaAudit'); if (!box) return;
       box.innerHTML = usuario?.rol === 'Owner' ? (auditLog.map(a => `<div style="padding:4px 0;border-bottom:1px solid #27272a;">[${a.ts}] <b>${a.actor}</b>: ${a.ev}</div>`).join('') || 'Sin registros.') : 'Solo Owner.';
@@ -647,7 +822,8 @@
       } catch (err) { toast('Error: ' + err.message); }
     });
 
-    const u0 = localStorage.getItem('papachulo_user'); if (u0) usuario = JSON.parse(u0);
+    if (!localStorage.getItem(RESET_KEY)) { localStorage.removeItem('papachulo_pedidos'); localStorage.setItem(RESET_KEY, '1'); }
+    const u0 = localStorage.getItem('papachulo_user'); if (u0) setUser(JSON.parse(u0));
     const c0 = localStorage.getItem('papachulo_cierre'); if (c0) cierre = JSON.parse(c0);
     const a0 = localStorage.getItem('papachulo_audit'); if (a0) auditLog = JSON.parse(a0);
     syncEstado(); pintarTimer();
