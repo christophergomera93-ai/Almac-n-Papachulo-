@@ -37,6 +37,7 @@
     .btn-r { background:var(--red); color:#fff; }
     .btn-w { background:#fff; color:#09090b; }
     .btn-y { background:#f59e0b; color:#09090b; }
+    .btn-g { background:#16a34a; color:#fff; }
     .btn-d { background:#18181b; color:#fff; border:1px solid #3f3f46; }
     .plus { width:36px; height:36px; border-radius:999px; border:0; background:var(--red); color:#fff; font-size:20px; font-weight:900; cursor:pointer; }
     .qty-btn { width:30px; height:30px; border-radius:9px; border:1px solid #3f3f46; background:#18181b; color:#fff; font-weight:900; cursor:pointer; }
@@ -45,6 +46,7 @@
     .badge { display:inline-block; padding:3px 9px; border-radius:999px; font-size:11px; font-weight:800; background:#27272a; border:1px solid #52525b; }
     .badge.owner { background:#450a0a; border-color:#ef4444; color:#fecaca; }
     .badge.del { background:#172554; border-color:#3b82f6; color:#bfdbfe; }
+    .badge.edad { background:#3b0764; border-color:#c084fc; color:#f3e8ff; }
     .tabs { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px; }
     .tab { padding:11px; border-radius:12px; border:1px solid #3f3f46; background:#18181b; color:#d4d4d8; font-weight:800; cursor:pointer; }
     .tab.on { background:var(--red); border-color:var(--red); color:#fff; }
@@ -94,7 +96,7 @@
         </div>
         <div id="paso2" class="oculto">
           <div id="otpAviso" class="otp-note">
-            <div style="font-size:12px;color:#bbf7d0;font-weight:700;">¿Seguro que ese es tu número (<span id="otpTelTxt"></span>)? Si es así, usa este código para entrar:</div>
+            <div style="font-size:12px;color:#bbf7d0;font-weight:700;">¿Seguro que ese es tu número (<span id="otpTelTxt"></span>)? Usa este código para entrar:</div>
             <div class="fila" style="justify-content:space-between;margin-top:8px;">
               <strong id="otpCodigo" style="font-size:24px;letter-spacing:6px;color:#4ade80;">------</strong>
               <button type="button" class="btn btn-r" style="width:auto;padding:8px 12px;font-size:12px;" onclick="usarOTP()">Usar código</button>
@@ -147,9 +149,7 @@
       🛑 <span id="lblMotivoCierre">Cerrado temporalmente</span>
     </div>
     <div id="chipsCat" class="cats"></div>
-    <div class="wrap">
-      <div id="gridProd" class="grid"></div>
-    </div>
+    <div class="wrap"><div id="gridProd" class="grid"></div></div>
   </section>
 
   <!-- DETALLE -->
@@ -162,7 +162,8 @@
     <div class="wrap" style="max-width:540px;">
       <div class="card" style="padding:14px;">
         <img id="detImg" src="" alt="" style="width:100%;height:250px;object-fit:cover;border-radius:14px;" />
-        <h2 id="detNombre" style="margin:12px 0 4px;font-size:21px;"></h2>
+        <div class="fila" style="margin-top:10px;"><span id="detEdad" class="badge edad">Todo público</span><span id="detStock" class="badge">Stock: 0</span></div>
+        <h2 id="detNombre" style="margin:10px 0 4px;font-size:21px;"></h2>
         <div id="detPrecio" style="font-size:22px;font-weight:900;color:#ef4444;margin-bottom:8px;"></div>
         <p id="detDesc" style="font-size:13px;color:#d4d4d8;margin:0 0 12px;"></p>
         <select id="detCant" class="sel"><option value="1">Cantidad: 1</option><option value="2">Cantidad: 2</option><option value="3">Cantidad: 3</option><option value="4">Cantidad: 4</option></select>
@@ -172,7 +173,7 @@
     </div>
   </section>
 
-  <!-- CARRITO DETALLADO + AGREGAR TARJETA -->
+  <!-- CARRITO DETALLADO + COMPROBANTE -->
   <section id="v-carrito" class="oculto anim">
     <div class="top"><div class="fila" style="justify-content:space-between;">
       <button type="button" class="btn btn-d" style="width:auto;padding:7px 12px;" onclick="ir('catalogo')">←</button>
@@ -188,12 +189,12 @@
 
       <form id="formPedido" class="panel">
         <input id="cliNombre" class="inp" required placeholder="Nombre completo" />
-        <input id="cliTel" class="inp" required placeholder="Teléfono" />
+        <input id="cliTel" class="inp" required placeholder="Teléfono (+56 9 ...)" />
         <button type="button" class="btn btn-w" style="margin-bottom:8px;" onclick="usarGPS()">Validar GPS Colina</button>
         <input id="cliDir" class="inp" required readonly placeholder="GPS validado" />
 
         <div class="fila" style="justify-content:space-between;margin-bottom:6px;">
-          <span style="font-size:12px;font-weight:800;color:#d4d4d8;">Método de pago</span>
+          <span style="font-size:12px;font-weight:800;color:#d4d4d8;">Método de pago (validación local)</span>
           <button type="button" class="btn btn-d" style="width:auto;padding:6px 10px;font-size:12px;" onclick="toggleCardCheckout()">+ Agregar tarjeta</button>
         </div>
         <select id="selTarjeta" class="sel"></select>
@@ -208,12 +209,22 @@
           <button type="button" class="btn btn-y" onclick="guardarTarjetaCheckout()">Guardar y usar tarjeta</button>
         </div>
 
-        <button id="btnConfirmar" type="submit" class="btn btn-r">Pagar ahora</button>
+        <button id="btnConfirmar" type="submit" class="btn btn-r">Confirmar y generar comprobante</button>
       </form>
+
+      <div id="boxComprobante" class="panel oculto" style="margin-top:12px;border-color:#22c55e;">
+        <div class="fila" style="justify-content:space-between;margin-bottom:8px;">
+          <strong style="color:#4ade80;">✅ Comprobante generado</strong>
+          <span id="compFolio" class="badge">#0</span>
+        </div>
+        <div id="compDetalle" style="font-size:12px;color:#e4e4e7;white-space:pre-line;margin-bottom:10px;"></div>
+        <a id="compWA" class="btn btn-g" target="_blank" rel="noopener noreferrer" style="margin-bottom:8px;">Enviar comprobante por WhatsApp</a>
+        <button type="button" class="btn btn-d" onclick="ir('pedidos')">Ver en Pedidos</button>
+      </div>
     </div>
   </section>
 
-  <!-- PEDIDOS (PENDIENTES / ENTREGADOS + ANIMACIÓN ACTUALIZANDO) -->
+  <!-- PEDIDOS -->
   <section id="v-pedidos" class="oculto anim">
     <div class="top"><div class="fila" style="justify-content:space-between;">
       <strong class="marca" style="font-size:24px;">Pedidos</strong>
@@ -228,7 +239,7 @@
     </div>
   </section>
 
-  <!-- PERFIL + BILLETERA + ADM -->
+  <!-- PERFIL + ADM -->
   <section id="v-cuenta" class="oculto anim">
     <div class="top"><div class="fila" style="justify-content:space-between;">
       <strong class="marca" style="font-size:24px;">Perfil</strong>
@@ -253,6 +264,10 @@
           <h3 style="margin:0 0 8px;">Roles</h3>
           <div id="listaRoles"></div>
         </div>
+        <div class="panel" style="margin-bottom:12px;">
+          <h3 style="margin:0 0 8px;">Log de propinas</h3>
+          <div id="listaPropinas" style="font-size:12px;max-height:180px;overflow-y:auto;"></div>
+        </div>
         <div id="bloqueOwner" class="oculto">
           <div class="panel" style="margin-bottom:12px;">
             <input id="motivoCierre" class="inp" placeholder="Motivo cierre emergencia" />
@@ -260,11 +275,18 @@
           </div>
           <form id="formProd" class="panel" style="margin-bottom:12px;">
             <input id="pNombre" class="inp" required placeholder="Nombre producto o anuncio" />
-            <select id="pCat" class="sel"><option>Alimentos</option><option>Bebidas</option><option>Aseo</option><option>Oficios</option><option>Otros</option></select>
-            <input id="pPrecio" class="inp" type="number" min="0" required placeholder="Precio CLP" />
+            <div class="fila">
+              <select id="pCat" class="sel"><option>Alimentos</option><option>Bebidas</option><option>Aseo</option><option>Oficios</option><option>Otros</option></select>
+              <select id="pEdad" class="sel"><option value="0">Todo público</option><option value="16">+16</option><option value="17">+17</option><option value="18">+18</option></select>
+            </div>
+            <div class="fila">
+              <input id="pPrecio" class="inp" type="number" min="0" required placeholder="Precio CLP" />
+              <input id="pStock" class="inp" type="number" min="0" value="10" required placeholder="Stock" />
+            </div>
             <input id="pFoto" class="inp" type="url" placeholder="URL imagen (opcional)" />
             <button type="submit" class="btn btn-r">Publicar</button>
           </form>
+          <div class="panel" style="margin-bottom:12px;"><h3 style="margin:0 0 8px;">Stock y pausa rápida</h3><div id="listaStockADM"></div></div>
           <div class="panel"><div id="listaAudit" style="font-size:12px;max-height:200px;overflow-y:auto;"></div></div>
         </div>
       </div>
@@ -303,9 +325,8 @@
     const ALMACEN_LAT = -33.191010, ALMACEN_LNG = -70.671602, MAX_KM = 18;
     const CATS = ['Todas','Alimentos','Bebidas','Aseo','Oficios','Otros'];
     const ALIAS = { chela:'cerveza', chelas:'cerveza', birra:'cerveza', confort:'papel higienico', copete:'bebida' };
-    const RESET_KEY = 'papachulo_pedidos_reset_v1';
 
-    let productos = [], carrito = [], pedidos = [], clientes = [], auditLog = [], usuario = null;
+    let productos = [], carrito = [], pedidos = [], clientes = [], auditLog = [], propinasLog = [], usuario = null;
     let prodActual = null, catActiva = 'Todas', tabPedidos = 'pendientes', codigoOTP = '';
     let coords = { lat:null, lng:null, km:null }, segs = 900;
     let cierre = { activo:false, motivo:'Cerrado temporalmente' };
@@ -319,6 +340,7 @@
       if (!d) return '';
       return d.startsWith('56') ? '+' + d : '+56' + d;
     };
+    const waNum = s => normTel(s).replace(/\D+/g, '');
 
     function luhn(num) {
       const d = dig(num);
@@ -354,8 +376,9 @@
 
     function toast(m) {
       const t = document.getElementById('toast');
+      if (!t) return;
       t.textContent = m; t.classList.remove('oculto');
-      clearTimeout(window.__t); window.__t = setTimeout(() => t.classList.add('oculto'), 2400);
+      clearTimeout(window.__t); window.__t = setTimeout(() => t.classList.add('oculto'), 2600);
     }
 
     function logAudit(ev) {
@@ -422,22 +445,39 @@
       if (raw.length < 8) return toast('Ingresa un celular válido.');
       codigoOTP = String(Math.floor(100000 + Math.random() * 900000));
       const telNorm = normTel(raw);
-      const wa = telNorm.replace(/\D+/g, '');
       document.getElementById('paso1').classList.add('oculto');
       document.getElementById('paso2').classList.remove('oculto');
       document.getElementById('lblPaso').textContent = '2';
       document.getElementById('otpTelTxt').textContent = telNorm;
       document.getElementById('otpCodigo').textContent = codigoOTP;
-      document.getElementById('otpWA').href = `https://wa.me/${wa}?text=${encodeURIComponent('ALMACÉN PAPACHULO · Código: ' + codigoOTP)}`;
+      document.getElementById('otpWA').href = `https://wa.me/${waNum(telNorm)}?text=${encodeURIComponent('ALMACÉN PAPACHULO · Código: ' + codigoOTP)}`;
       toast('Código generado: ' + codigoOTP);
     }
     function usarOTP() { document.getElementById('regCodigo').value = codigoOTP; toast('Código pegado'); }
-  </script>
-  <script>
+
+    function getMetaProd(id) {
+      const m = JSON.parse(localStorage.getItem('papachulo_prod_meta') || '{}');
+      return m[String(id)] || {};
+    }
+    function setMetaProd(id, patch) {
+      const m = JSON.parse(localStorage.getItem('papachulo_prod_meta') || '{}');
+      m[String(id)] = { ...(m[String(id)] || {}), ...patch };
+      localStorage.setItem('papachulo_prod_meta', JSON.stringify(m));
+    }
+      </script>
+      <script>
+    const RESET_KEY = 'papachulo_reset_v2';
+
     async function sbFetch(path, opts = {}) {
       const r = await fetch(SB_URL + '/rest/v1/' + path, {
         ...opts,
-        headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json', Prefer: 'return=representation', ...(opts.headers || {}) }
+        headers: {
+          apikey: SB_KEY,
+          Authorization: 'Bearer ' + SB_KEY,
+          'Content-Type': 'application/json',
+          Prefer: 'return=representation',
+          ...(opts.headers || {})
+        }
       });
       if (!r.ok) throw new Error(await r.text());
       return r.json();
@@ -504,6 +544,14 @@
       return m[cat] || 'https://images.unsplash.com/photo-1604719312566-8912e9227c6a?w=500&q=80';
     }
 
+    function enriquecerProd(p) {
+      const meta = getMetaProd(p.id);
+      const edad = Number(meta.edad ?? p.edad_minima ?? 0);
+      const stock = Number(meta.stock ?? p.stock ?? 10);
+      const pausado = meta.pausado !== undefined ? Boolean(meta.pausado) : (p.activo === false);
+      return { ...p, edad, stock, pausado };
+    }
+
     function renderChips() {
       document.getElementById('chipsCat').innerHTML = CATS.map(c =>
         `<button type="button" class="chip ${c === catActiva ? 'on' : ''}" onclick="selCat('${c}')">${c}</button>`
@@ -513,33 +561,54 @@
 
     async function cargarProductos() {
       renderChips();
-      try { productos = await sbFetch('productos?activo=eq.true&order=id.desc'); } catch (_) { productos = []; }
+      try {
+        const rows = await sbFetch('productos?order=id.desc');
+        productos = rows.map(enriquecerProd);
+      } catch (_) { productos = []; }
       renderProd();
     }
+
+    document.getElementById('buscar').addEventListener('input', renderProd);
 
     function renderProd() {
       const raw = norm(document.getElementById('buscar').value).trim();
       const q = ALIAS[raw] || raw;
-      const list = productos.filter(p => (catActiva === 'Todas' || p.categoria === catActiva) && (!q || norm(p.nombre).includes(q) || norm(p.nombre).includes(raw)));
-      document.getElementById('gridProd').innerHTML = list.map(p => `
-        <div class="card anim">
-          <img src="${p.foto_url || fotoDef(p.categoria)}" alt="${p.nombre}" onclick="abrirDet(${p.id})" />
-          <div class="card-b">
-            <div style="font-size:10px;color:#fca5a5;font-weight:800;">${p.categoria || 'General'}</div>
-            <div style="font-size:13px;font-weight:800;" onclick="abrirDet(${p.id})">${p.nombre}</div>
-            <div style="margin-top:auto;display:flex;justify-content:space-between;align-items:center;">
-              <b style="color:#ef4444;font-size:13px;">${Number(p.precio) === 0 ? 'ANUNCIO' : fmtCLP(p.precio)}</b>
-              ${Number(p.precio) > 0 ? `<button type="button" class="plus" onclick="addCart(${p.id})">+</button>` : ''}
+      const esOwner = usuario?.rol === 'Owner';
+      const list = productos
+        .filter(p => esOwner || !p.pausado)
+        .filter(p => (catActiva === 'Todas' || p.categoria === catActiva) && (!q || norm(p.nombre).includes(q) || norm(p.nombre).includes(raw)));
+
+      document.getElementById('gridProd').innerHTML = list.map(p => {
+        const sinStock = p.stock <= 0;
+        const pocoStock = p.stock > 0 && p.stock <= 3;
+        return `
+          <div class="card anim" style="${p.pausado ? 'opacity:.6;' : ''}">
+            <img src="${p.foto_url || fotoDef(p.categoria)}" alt="${p.nombre}" onclick="abrirDet(${p.id})" />
+            <div class="card-b">
+              <div class="fila" style="justify-content:space-between;gap:4px;flex-wrap:wrap;">
+                <span style="font-size:10px;color:#fca5a5;font-weight:800;">${p.categoria || 'General'}</span>
+                ${p.edad > 0 ? `<span class="badge edad">+${p.edad}</span>` : ''}
+              </div>
+              <div style="font-size:13px;font-weight:800;" onclick="abrirDet(${p.id})">${p.nombre}</div>
+              <div style="font-size:11px;color:${sinStock ? '#f87171' : (pocoStock ? '#fbbf24' : '#a1a1aa')};">
+                ${p.pausado ? 'Pausado' : (sinStock ? 'Agotado' : (pocoStock ? `Quedan ${p.stock}` : `Stock: ${p.stock}`))}
+              </div>
+              <div style="margin-top:auto;display:flex;justify-content:space-between;align-items:center;">
+                <b style="color:#ef4444;font-size:13px;">${Number(p.precio) === 0 ? 'ANUNCIO' : fmtCLP(p.precio)}</b>
+                ${Number(p.precio) > 0 && !sinStock && !p.pausado ? `<button type="button" class="plus" onclick="addCart(${p.id})">+</button>` : ''}
+              </div>
             </div>
           </div>
-        </div>
-      `).join('') || '<p style="color:#a1a1aa;grid-column:1/-1;text-align:center;">Sin productos.</p>';
+        `;
+      }).join('') || '<p style="color:#a1a1aa;grid-column:1/-1;text-align:center;">Sin productos.</p>';
     }
 
     function abrirDet(id) {
       const p = productos.find(x => Number(x.id) === Number(id)); if (!p) return;
       prodActual = p;
       document.getElementById('detImg').src = p.foto_url || fotoDef(p.categoria);
+      document.getElementById('detEdad').textContent = p.edad > 0 ? `Restricción +${p.edad}` : 'Todo público';
+      document.getElementById('detStock').textContent = p.pausado ? 'Pausado' : (p.stock > 0 ? `Stock: ${p.stock}` : 'Agotado');
       document.getElementById('detNombre').textContent = p.nombre;
       document.getElementById('detPrecio').textContent = Number(p.precio) === 0 ? 'ANUNCIO' : fmtCLP(p.precio);
       document.getElementById('detDesc').textContent = p.descripcion || 'Disponible en Colina.';
@@ -548,19 +617,30 @@
       ir('producto');
     }
 
+    function validarEdadCarrito(item) {
+      if (!item.edad || item.edad <= 0) return true;
+      return confirm(`Este producto tiene restricción +${item.edad}. ¿Confirmas que cumples la edad requerida?`);
+    }
+
     function addDet(comprarYa) {
       if (!prodActual || Number(prodActual.precio) <= 0) return toast('Solo anuncio.');
-      const cant = Number(document.getElementById('detCant').value || 1);
+      if (prodActual.pausado || prodActual.stock <= 0) return toast('Producto sin stock.');
+      const cant = Math.min(Number(document.getElementById('detCant').value || 1), prodActual.stock);
+      if (!validarEdadCarrito(prodActual)) return;
       const ex = carrito.find(x => Number(x.id) === Number(prodActual.id));
-      if (ex) ex.cantidad += cant; else carrito.push({ id: prodActual.id, nombre: prodActual.nombre, categoria: prodActual.categoria || 'General', foto: prodActual.foto_url || fotoDef(prodActual.categoria), precio: prodActual.precio, cantidad: cant });
+      if (ex) ex.cantidad = Math.min(prodActual.stock, ex.cantidad + cant);
+      else carrito.push({ id: prodActual.id, nombre: prodActual.nombre, categoria: prodActual.categoria || 'General', edad: prodActual.edad || 0, foto: prodActual.foto_url || fotoDef(prodActual.categoria), precio: prodActual.precio, cantidad: cant });
       segs = 900; renderCarrito();
       if (comprarYa) ir('carrito'); else toast('Agregado');
     }
 
     function addCart(id) {
       const p = productos.find(x => Number(x.id) === Number(id)); if (!p) return;
+      if (p.pausado || p.stock <= 0) return toast('Producto sin stock.');
+      if (!validarEdadCarrito(p)) return;
       const ex = carrito.find(x => Number(x.id) === Number(id));
-      if (ex) ex.cantidad++; else carrito.push({ id: p.id, nombre: p.nombre, categoria: p.categoria || 'General', foto: p.foto_url || fotoDef(p.categoria), precio: p.precio, cantidad: 1 });
+      if (ex) ex.cantidad = Math.min(p.stock, ex.cantidad + 1);
+      else carrito.push({ id: p.id, nombre: p.nombre, categoria: p.categoria || 'General', edad: p.edad || 0, foto: p.foto_url || fotoDef(p.categoria), precio: p.precio, cantidad: 1 });
       segs = 900; renderCarrito(); toast('Agregado');
     }
 
@@ -604,7 +684,7 @@
           <div class="fila" style="align-items:flex-start;gap:12px;">
             <img src="${i.foto || fotoDef(i.categoria)}" alt="${i.nombre}" style="width:64px;height:64px;border-radius:12px;object-fit:cover;flex:0 0 auto;" />
             <div style="flex:1;min-width:0;">
-              <div style="font-size:10px;color:#fca5a5;font-weight:800;">${i.categoria || 'General'}</div>
+              <div class="fila" style="gap:6px;"><span style="font-size:10px;color:#fca5a5;font-weight:800;">${i.categoria || 'General'}</span>${i.edad > 0 ? `<span class="badge edad">+${i.edad}</span>` : ''}</div>
               <div style="font-size:14px;font-weight:800;">${i.nombre}</div>
               <div style="font-size:12px;color:#a1a1aa;">Unitario: ${fmtCLP(i.precio)}</div>
               <div class="fila" style="justify-content:space-between;margin-top:8px;">
@@ -671,12 +751,100 @@
       const token = document.getElementById('selTarjeta').value;
       const card = getCards().find(c => c.token === token);
       if (!token || !card) return toast('Agrega y selecciona una tarjeta válida.');
+
+      const tel = normTel(document.getElementById('cliTel').value) || normTel(usuario?.telefono) || '';
+      const nombre = document.getElementById('cliNombre').value.trim() || usuario?.nombre || 'Cliente';
       const total = carrito.reduce((a, b) => a + b.precio * b.cantidad, 0);
-      const payload = { cliente_nombre: document.getElementById('cliNombre').value.trim(), telefono: normTel(document.getElementById('cliTel').value), direccion_texto: document.getElementById('cliDir').value.trim(), latitud: coords.lat, longitud: coords.lng, distancia_km: coords.km, tarjeta_token: token, productos_json: carrito, total, estado: 'pagado', paso: 2 };
-      try { await sbFetch('pedidos', { method: 'POST', body: JSON.stringify(payload) }); }
-      catch (_) { const lp = JSON.parse(localStorage.getItem('papachulo_pedidos') || '[]'); lp.unshift({ id: Date.now(), ...payload }); localStorage.setItem('papachulo_pedidos', JSON.stringify(lp)); }
-      carrito = []; segs = 900; renderCarrito(); toast('Pedido pagado'); ir('pedidos');
+      const folio = 'PAP-' + Date.now().toString().slice(-6);
+      const itemsSnapshot = carrito.map(x => ({ ...x }));
+
+      const payload = {
+        cliente_nombre: nombre,
+        telefono: tel,
+        direccion_texto: document.getElementById('cliDir').value.trim(),
+        latitud: coords.lat,
+        longitud: coords.lng,
+        distancia_km: coords.km,
+        tarjeta_token: token,
+        productos_json: itemsSnapshot,
+        total,
+        estado: 'pagado',
+        paso: 2
+      };
+
+      let remoto = null;
+      try {
+        const rows = await sbFetch('pedidos', { method: 'POST', body: JSON.stringify(payload) });
+        remoto = rows?.[0] || null;
+      } catch (_) {}
+
+      const pedidoFinal = {
+        id: remoto?.id || Date.now(),
+        folio,
+        ...payload,
+        propina: 0,
+        foto_entrega: '',
+        _localOnly: !remoto
+      };
+
+      // Descontar stock local de respaldo
+      itemsSnapshot.forEach(it => {
+        const meta = getMetaProd(it.id);
+        const actual = Number(meta.stock ?? 10);
+        setMetaProd(it.id, { stock: Math.max(0, actual - it.cantidad) });
+      });
+
+      const lp = JSON.parse(localStorage.getItem('papachulo_pedidos') || '[]');
+      lp.unshift(pedidoFinal);
+      localStorage.setItem('papachulo_pedidos', JSON.stringify(lp));
+
+      if (usuario && tel && !usuario.telefono) setUser({ ...usuario, telefono: tel });
+      pedidos = fusionarPedidos(pedidos, [pedidoFinal]);
+
+      const resumen = itemsSnapshot.map(x => `• ${x.nombre} x${x.cantidad} (${fmtCLP(x.precio * x.cantidad)})`).join('\n');
+      const txtComp = `ALMACÉN PAPACHULO · COMPROBANTE ${folio}\nCliente: ${nombre}\nTel: ${tel}\nDirección: ${payload.direccion_texto}\n${resumen}\nTotal autorizado (validación local): ${fmtCLP(total)}\nTarjeta: ${card.marca} •••• ${card.ult4}`;
+      document.getElementById('compFolio').textContent = folio;
+      document.getElementById('compDetalle').textContent = txtComp;
+      document.getElementById('compWA').href = `https://wa.me/${waNum(tel)}?text=${encodeURIComponent(txtComp)}`;
+      document.getElementById('boxComprobante').classList.remove('oculto');
+
+      carrito = []; segs = 900; renderCarrito();
+      setTabPedidos('pendientes');
+      toast(remoto ? 'Pedido pagado y registrado' : 'Pedido guardado local (revisa RLS Supabase)');
     });
+
+    function normalizarPedido(p) {
+      const esEntregado = p.estado === 'entregado' || Number(p.paso) >= 4;
+      return {
+        ...p,
+        telefono: normTel(p.telefono),
+        estado: esEntregado ? 'entregado' : (p.estado || 'pagado'),
+        paso: esEntregado ? 4 : Math.max(2, Number(p.paso) || 2),
+        propina: Number(p.propina || 0),
+        foto_entrega: p.foto_entrega || ''
+      };
+    }
+
+    function fusionarPedidos(remotos = [], locales = []) {
+      const mapa = new Map();
+      const clave = p => p.id != null ? `id:${p.id}` : `tmp:${normTel(p.telefono)}|${p.total}|${p.direccion_texto || ''}`;
+      [...locales, ...remotos].forEach(raw => {
+        const p = normalizarPedido(raw);
+        const k = clave(p);
+        const prev = mapa.get(k);
+        if (!prev) { mapa.set(k, p); return; }
+        const pasoFinal = Math.max(prev.paso || 2, p.paso || 2);
+        const entregado = pasoFinal >= 4 || prev.estado === 'entregado' || p.estado === 'entregado';
+        mapa.set(k, {
+          ...prev, ...p,
+          paso: entregado ? 4 : pasoFinal,
+          estado: entregado ? 'entregado' : (p.estado || prev.estado || 'pagado'),
+          propina: Math.max(prev.propina || 0, p.propina || 0),
+          foto_entrega: p.foto_entrega || prev.foto_entrega || ''
+        });
+      });
+      return Array.from(mapa.values()).sort((a, b) => Number(b.id || 0) - Number(a.id || 0));
+    }
 
     function setTabPedidos(tab) {
       tabPedidos = tab;
@@ -688,13 +856,17 @@
     async function cargarPedidos(animar = false) {
       const btn = document.getElementById('btnActualizarPedidos');
       if (animar && btn) { btn.disabled = true; btn.innerHTML = '<span class="spin"></span> Actualizando...'; }
-      try { pedidos = await sbFetch('pedidos?order=id.desc'); }
-      catch (_) { pedidos = JSON.parse(localStorage.getItem('papachulo_pedidos') || '[]'); }
+      const locales = JSON.parse(localStorage.getItem('papachulo_pedidos') || '[]');
+      let remotos = [];
+      try { remotos = await sbFetch('pedidos?order=id.desc'); } catch (_) { remotos = pedidos; }
+      pedidos = fusionarPedidos(remotos, locales);
+      localStorage.setItem('papachulo_pedidos', JSON.stringify(pedidos));
       pintarPedidos();
       if (animar && btn) {
         btn.disabled = false; btn.textContent = 'Actualizar';
-        document.getElementById('listaPedidos')?.classList.add('flash');
-        setTimeout(() => document.getElementById('listaPedidos')?.classList.remove('flash'), 750);
+        const box = document.getElementById('listaPedidos');
+        box?.classList.add('flash');
+        setTimeout(() => box?.classList.remove('flash'), 750);
         toast('Pedidos actualizados');
       }
     }
@@ -702,29 +874,68 @@
     function pintarPedidos() {
       const esStaff = ['Delivery','Owner'].includes(usuario?.rol);
       const miTel = normTel(usuario?.telefono);
+      const abierto = infoChile().abierto;
+
       const visibles = esStaff ? pedidos : pedidos.filter(p => miTel && normTel(p.telefono) === miTel);
-      const filtrados = visibles.filter(p => tabPedidos === 'entregados' ? (p.paso || 2) >= 4 : (p.paso || 2) < 4);
-      document.getElementById('listaPedidos').innerHTML = filtrados.map(p => {
-        const paso = p.paso || 2;
+      const filtrados = visibles.filter(raw => {
+        const p = normalizarPedido(raw);
+        return tabPedidos === 'entregados' ? p.paso >= 4 : p.paso < 4;
+      });
+
+      document.getElementById('listaPedidos').innerHTML = filtrados.map(raw => {
+        const p = normalizarPedido(raw);
+        const esPendiente = p.paso < 4;
         const coord = (p.latitud && p.longitud) ? `${p.latitud},${p.longitud}` : p.direccion_texto;
         const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(coord)}`;
         const itemsTxt = Array.isArray(p.productos_json) ? p.productos_json.map(x => `${x.nombre} x${x.cantidad}`).join(', ') : '';
+
+        const msgEntrega = `ALMACÉN PAPACHULO: Tu pedido #${p.id} fue ENTREGADO en ${p.direccion_texto}. ¡Gracias por tu compra!`;
+        const waEntrega = `https://wa.me/${waNum(p.telefono)}?text=${encodeURIComponent(msgEntrega)}`;
+
         return `
           <div class="panel" style="margin-bottom:10px;">
             <div class="fila" style="justify-content:space-between;"><b>#${p.id || ''} · ${p.cliente_nombre}</b><b style="color:#ef4444;">${fmtCLP(p.total)}</b></div>
             <div style="font-size:12px;color:#d4d4d8;margin-top:4px;">${p.direccion_texto}</div>
             ${itemsTxt ? `<div style="font-size:11px;color:#a1a1aa;margin-top:4px;">${itemsTxt}</div>` : ''}
-            <div class="pasos">
-              <div class="paso ${paso>=1?'ok':''}">1. Ordenado</div>
-              <div class="paso ${paso>=2?'ok':''}">2. Pagado</div>
-              <div class="paso ${paso>=3?'ok':''}">3. Reparto</div>
-              <div class="paso ${paso>=4?'ok':''}">4. Entregado</div>
-            </div>
+
+            ${esPendiente ? `
+              <div class="pasos">
+                <div class="paso ${p.paso>=1?'ok':''}">1. Ordenado</div>
+                <div class="paso ${p.paso>=2?'ok':''}">2. Pagado</div>
+                <div class="paso ${p.paso>=3?'ok':''}">3. Reparto</div>
+                <div class="paso">4. Entregado</div>
+              </div>
+              ${abierto ? `<div style="margin-top:8px;font-size:12px;color:#4ade80;">🛵 Seguimiento activo: ${p.paso >= 3 ? 'Delivery en camino en Colina' : 'Preparando despacho'} · <a href="${mapsUrl}" target="_blank" rel="noopener noreferrer" style="color:#86efac;">Ver mapa</a></div>` : ''}
+            ` : `
+              <div class="fila" style="justify-content:space-between;margin-top:8px;">
+                <span class="badge">Entregado</span>
+                <button type="button" class="btn btn-d" style="width:auto;padding:6px 10px;font-size:12px;" onclick="reordenar('${p.id}')">Reordenar</button>
+              </div>
+              ${p.foto_entrega ? `<img src="${p.foto_entrega}" alt="Foto entrega" style="width:100%;max-height:190px;object-fit:cover;border-radius:12px;margin-top:8px;" />` : ''}
+              ${!esStaff ? `
+                <div style="margin-top:10px;padding-top:10px;border-top:1px solid #27272a;">
+                  <div style="font-size:12px;color:#d4d4d8;margin-bottom:6px;">Propina al delivery ${p.propina > 0 ? `(Actual: ${fmtCLP(p.propina)})` : ''}:</div>
+                  <div class="fila" style="flex-wrap:wrap;">
+                    <button type="button" class="btn btn-d" style="flex:1;padding:8px;font-size:12px;" onclick="darPropina('${p.id}',0)">$0</button>
+                    <button type="button" class="btn btn-d" style="flex:1;padding:8px;font-size:12px;" onclick="darPropina('${p.id}',1000)">$1.000</button>
+                    <button type="button" class="btn btn-d" style="flex:1;padding:8px;font-size:12px;" onclick="darPropina('${p.id}',2000)">$2.000</button>
+                    <button type="button" class="btn btn-y" style="flex:1;padding:8px;font-size:12px;" onclick="propinaLibre('${p.id}')">Libre</button>
+                  </div>
+                </div>
+              ` : ''}
+            `}
+
             ${esStaff ? `
               <div class="fila" style="flex-wrap:wrap;margin-top:10px;">
-                <a class="btn btn-w" style="flex:1;min-width:130px;padding:9px;font-size:12px;" href="${mapsUrl}" target="_blank" rel="noopener noreferrer">Ubicar pedido</a>
-                <button type="button" class="btn btn-d" style="flex:1;min-width:130px;padding:9px;font-size:12px;" onclick="copiarUbicacion('${coord.replace(/'/g,'')}')">Copiar ubicación</button>
-                ${paso < 4 ? `<button type="button" class="btn btn-r" style="padding:9px;font-size:12px;" onclick="entregar(${p.id})">Entregado</button>` : ''}
+                <a class="btn btn-w" style="flex:1;min-width:120px;padding:9px;font-size:12px;" href="${mapsUrl}" target="_blank" rel="noopener noreferrer">Ubicar</a>
+                <button type="button" class="btn btn-d" style="flex:1;min-width:120px;padding:9px;font-size:12px;" onclick="copiarUbicacion('${String(coord).replace(/'/g,'')}')">Copiar GPS</button>
+                ${esPendiente && p.paso < 3 ? `<button type="button" class="btn btn-y" style="flex:1;min-width:120px;padding:9px;font-size:12px;" onclick="marcarReparto('${p.id}')">En camino</button>` : ''}
+                ${esPendiente ? `
+                  <label class="btn btn-r" style="flex:1;min-width:120px;padding:9px;font-size:12px;cursor:pointer;">
+                    📷 Entregar con foto
+                    <input type="file" accept="image/*" capture="environment" style="display:none;" onchange="entregarConFoto('${p.id}', this)" />
+                  </label>
+                ` : `<a class="btn btn-g" style="flex:1;min-width:120px;padding:9px;font-size:12px;" href="${waEntrega}" target="_blank" rel="noopener noreferrer">WhatsApp aviso</a>`}
               </div>
             ` : ''}
           </div>
@@ -737,12 +948,54 @@
       else toast(txt);
     }
 
-    async function entregar(id) {
-      const p = pedidos.find(x => Number(x.id) === Number(id)); if (!p) return;
-      p.paso = 4; p.estado = 'entregado';
-      if (p.id) { try { await sbFetch(`pedidos?id=eq.${encodeURIComponent(p.id)}`, { method: 'PATCH', body: JSON.stringify({ paso: 4, estado: 'entregado' }) }); } catch (_) {} }
+    async function marcarReparto(id) {
+      const idx = pedidos.findIndex(x => String(x.id) === String(id)); if (idx === -1) return;
+      pedidos[idx] = normalizarPedido({ ...pedidos[idx], paso: 3, estado: 'en_reparto' });
       localStorage.setItem('papachulo_pedidos', JSON.stringify(pedidos));
-      logAudit(`Entregó pedido #${id}`); pintarPedidos(); toast('Marcado como entregado');
+      try { await sbFetch(`pedidos?id=eq.${encodeURIComponent(pedidos[idx].id)}`, { method: 'PATCH', body: JSON.stringify({ paso: 3, estado: 'en_reparto' }) }); } catch (_) {}
+      logAudit(`Pedido #${id} en camino`); pintarPedidos(); toast('Marcado en camino');
+    }
+
+    function entregarConFoto(id, input) {
+      const file = input.files?.[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async () => {
+        const foto = String(reader.result || '');
+        const idx = pedidos.findIndex(x => String(x.id) === String(id)); if (idx === -1) return;
+        pedidos[idx] = normalizarPedido({ ...pedidos[idx], paso: 4, estado: 'entregado', foto_entrega: foto });
+        localStorage.setItem('papachulo_pedidos', JSON.stringify(pedidos));
+        try { await sbFetch(`pedidos?id=eq.${encodeURIComponent(pedidos[idx].id)}`, { method: 'PATCH', body: JSON.stringify({ paso: 4, estado: 'entregado' }) }); } catch (_) {}
+        logAudit(`Entregó pedido #${id} con foto`);
+        pintarPedidos();
+        const tel = waNum(pedidos[idx].telefono);
+        if (tel) window.open(`https://wa.me/${tel}?text=${encodeURIComponent(`ALMACÉN PAPACHULO: Pedido #${id} entregado. ¡Gracias por preferirnos!`)}`, '_blank', 'noopener,noreferrer');
+        toast('Entregado con foto');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function darPropina(id, monto) {
+      const idx = pedidos.findIndex(x => String(x.id) === String(id)); if (idx === -1) return;
+      pedidos[idx] = normalizarPedido({ ...pedidos[idx], propina: monto });
+      localStorage.setItem('papachulo_pedidos', JSON.stringify(pedidos));
+      propinasLog.unshift({ ts: new Date().toLocaleString('es-CL', { timeZone:'America/Santiago' }), pedidoId: id, cliente: pedidos[idx].cliente_nombre, monto });
+      propinasLog = propinasLog.slice(0, 100);
+      localStorage.setItem('papachulo_propinas', JSON.stringify(propinasLog));
+      logAudit(`Propina ${fmtCLP(monto)} en pedido #${id}`);
+      renderPropinas(); pintarPedidos(); toast(monto > 0 ? `Propina de ${fmtCLP(monto)} registrada` : 'Sin propina');
+    }
+
+    function propinaLibre(id) {
+      const val = Number(dig(prompt('Monto de propina en CLP:') || '0'));
+      if (!val || val <= 0) return toast('Monto inválido');
+      darPropina(id, val);
+    }
+
+    function reordenar(id) {
+      const p = pedidos.find(x => String(x.id) === String(id));
+      if (!p || !Array.isArray(p.productos_json) || !p.productos_json.length) return toast('Sin productos para repetir.');
+      carrito = p.productos_json.map(x => ({ ...x }));
+      segs = 900; renderCarrito(); toast('Pedido cargado al carrito'); ir('carrito');
     }
 
     function toggleClave() { document.getElementById('boxClave').classList.toggle('oculto'); }
@@ -761,7 +1014,7 @@
       document.getElementById('resumenCards').textContent = cards.length ? cards.map(c => `${c.marca} •••• ${c.ult4}`).join(' · ') : 'Sin tarjetas';
       document.getElementById('panelADM').classList.toggle('oculto', !admOK);
       document.getElementById('bloqueOwner').classList.toggle('oculto', rol !== 'Owner');
-      if (admOK) { renderRoles(); renderAudit(); }
+      if (admOK) { renderRoles(); renderPropinas(); renderAudit(); renderStockADM(); }
     }
 
     async function pedirADM() {
@@ -779,9 +1032,14 @@
 
     async function renderRoles() {
       try { clientes = await sbFetch('clientes?order=id.desc'); } catch (_) { clientes = []; }
-      if (!clientes.length && usuario) clientes = [usuario];
-      document.getElementById('listaRoles').innerHTML = clientes.map(c => {
-        const rol = c.rol === 'Comprador' ? 'Cliente' : (c.rol || 'Cliente');
+      const base = clientes.length ? clientes : (usuario ? [usuario] : []);
+      const lista = usuario && !base.some(c => (c.id && String(c.id) === String(usuario.id)) || (normTel(c.telefono) && normTel(c.telefono) === normTel(usuario.telefono)))
+        ? [usuario, ...base] : base;
+
+      document.getElementById('listaRoles').innerHTML = lista.map(c => {
+        const esYo = (c.id && String(c.id) === String(usuario?.id)) || (normTel(c.telefono) && normTel(c.telefono) === normTel(usuario?.telefono));
+        const rolRaw = esYo ? usuario.rol : c.rol;
+        const rol = rolRaw === 'Comprador' ? 'Cliente' : (rolRaw || 'Cliente');
         return `
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #27272a;font-size:12px;">
             <span><b>${c.nombre}</b> · ${normTel(c.telefono)} <span class="badge">${rol}</span></span>
@@ -798,8 +1056,32 @@
     async function setRol(id, tel, rol) {
       const filtro = id ? `id=eq.${encodeURIComponent(id)}` : `telefono=eq.${encodeURIComponent(tel)}`;
       try { await sbFetch(`clientes?${filtro}`, { method: 'PATCH', body: JSON.stringify({ rol }) }); } catch (_) {}
+      clientes = clientes.map(c => ((id && String(c.id) === String(id)) || (tel && normTel(c.telefono) === tel)) ? { ...c, rol } : c);
       if ((id && String(usuario?.id) === String(id)) || (tel && normTel(usuario?.telefono) === tel)) setUser({ ...usuario, rol });
       logAudit(`Rol ${tel || id} -> ${rol}`); await renderRoles(); actualizarCuenta(); toast('Rol actualizado');
+    }
+
+    function renderPropinas() {
+      const box = document.getElementById('listaPropinas'); if (!box) return;
+      box.innerHTML = propinasLog.map(x => `<div style="padding:5px 0;border-bottom:1px solid #27272a;">[${x.ts}] Pedido #${x.pedidoId} · <b>${x.cliente}</b>: <b style="color:#4ade80;">${fmtCLP(x.monto)}</b></div>`).join('') || 'Sin propinas registradas.';
+    }
+
+    function renderStockADM() {
+      const box = document.getElementById('listaStockADM'); if (!box) return;
+      box.innerHTML = productos.map(p => `
+        <div class="fila" style="justify-content:space-between;padding:7px 0;border-bottom:1px solid #27272a;font-size:12px;">
+          <span><b>${p.nombre}</b> · Stock ${p.stock} ${p.edad > 0 ? `(+${p.edad})` : ''}</span>
+          <button type="button" class="btn btn-d" style="width:auto;padding:5px 10px;" onclick="togglePausaProd(${p.id})">${p.pausado ? 'Activar' : 'Pausar'}</button>
+        </div>
+      `).join('') || 'Sin productos.';
+    }
+
+    function togglePausaProd(id) {
+      const p = productos.find(x => Number(x.id) === Number(id)); if (!p) return;
+      const next = !p.pausado;
+      setMetaProd(id, { pausado: next });
+      p.pausado = next;
+      renderStockADM(); renderProd(); toast(next ? 'Producto pausado' : 'Producto activo');
     }
 
     function toggleCierre() {
@@ -816,9 +1098,17 @@
 
     document.getElementById('formProd').addEventListener('submit', async e => {
       e.preventDefault();
+      const nombre = document.getElementById('pNombre').value.trim();
+      const categoria = document.getElementById('pCat').value;
+      const edad = Number(document.getElementById('pEdad').value || 0);
+      const precio = Number(document.getElementById('pPrecio').value || 0);
+      const stock = Number(document.getElementById('pStock').value || 0);
+      const foto = document.getElementById('pFoto').value.trim() || null;
       try {
-        await sbFetch('productos', { method: 'POST', body: JSON.stringify({ nombre: document.getElementById('pNombre').value.trim(), categoria: document.getElementById('pCat').value, precio: Number(document.getElementById('pPrecio').value), foto_url: document.getElementById('pFoto').value.trim() || null, activo: true }) });
-        e.target.reset(); cargarProductos(); toast('Publicado');
+        const rows = await sbFetch('productos', { method: 'POST', body: JSON.stringify({ nombre, categoria, precio, foto_url: foto, activo: true }) });
+        const creado = rows?.[0];
+        if (creado?.id) setMetaProd(creado.id, { edad, stock, pausado: false });
+        e.target.reset(); cargarProductos(); renderStockADM(); toast('Publicado');
       } catch (err) { toast('Error: ' + err.message); }
     });
 
@@ -826,6 +1116,7 @@
     const u0 = localStorage.getItem('papachulo_user'); if (u0) setUser(JSON.parse(u0));
     const c0 = localStorage.getItem('papachulo_cierre'); if (c0) cierre = JSON.parse(c0);
     const a0 = localStorage.getItem('papachulo_audit'); if (a0) auditLog = JSON.parse(a0);
+    const pr0 = localStorage.getItem('papachulo_propinas'); if (pr0) propinasLog = JSON.parse(pr0);
     syncEstado(); pintarTimer();
     if (usuario) { syncUser().then(() => ir('catalogo')); }
   </script>
